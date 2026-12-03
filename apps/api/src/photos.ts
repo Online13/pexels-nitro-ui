@@ -1,7 +1,8 @@
 import { isOrientation, isPhotoColor, ORIENTATIONS, PHOTO_COLORS } from "@nitro-ui-pexel/shared";
 import { HttpError, json } from "./http";
-import { parseEnum, parsePagination } from "./params";
-import { mapPhotoPage, pexelsGet, type PexelsPhotoPage } from "./pexels";
+import type { RouteParams } from "./index";
+import { parseEnum, parsePagination, parsePhotoId } from "./params";
+import { mapPhoto, mapPhotoPage, pexelsGet, type PexelsPhoto, type PexelsPhotoPage } from "./pexels";
 
 /** GET /photos/curated?page&perPage */
 export async function getCurated(request: Request, env: Env): Promise<Response> {
@@ -29,4 +30,11 @@ export async function searchPhotos(request: Request, env: Env): Promise<Response
 		per_page: perPage,
 	});
 	return json(mapPhotoPage(result));
+}
+
+/** GET /photos/:id */
+export async function getPhoto(_request: Request, env: Env, params: RouteParams): Promise<Response> {
+	const id = parsePhotoId(params.id);
+	const photo = await pexelsGet<PexelsPhoto>(env, `/photos/${id}`);
+	return json(mapPhoto(photo));
 }

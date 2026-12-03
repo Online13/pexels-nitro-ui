@@ -31,11 +31,21 @@ export function parseEnum<T extends string>(
 	return raw;
 }
 
+/** Reads a photo id from a path segment. Throws 400 when it is not a positive integer. */
+export function parsePhotoId(raw: string | undefined): number {
+	return toPositiveInt(raw ?? "", "id");
+}
+
 function parsePositiveInt(searchParams: URLSearchParams, name: string): number | undefined {
 	const raw = searchParams.get(name);
 	if (raw === null) return undefined;
-	if (!/^\d+$/.test(raw) || Number(raw) < 1) {
+	return toPositiveInt(raw, name);
+}
+
+function toPositiveInt(raw: string, name: string): number {
+	const value = Number(raw);
+	if (!/^\d+$/.test(raw) || value < 1 || !Number.isSafeInteger(value)) {
 		throw new HttpError("bad_request", `${name} must be a positive integer`);
 	}
-	return Number(raw);
+	return value;
 }

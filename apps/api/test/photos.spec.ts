@@ -1,12 +1,12 @@
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import worker from "../src/index";
-import { pexelsPage } from "./fixtures";
+import { dispatch } from "../src/index";
+import { pexelsPage, pexelsPhoto } from "./fixtures";
 
 const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
 
 function call(path: string) {
-	return worker.fetch(new IncomingRequest(`http://api.test${path}`), env);
+	return dispatch(new IncomingRequest(`http://api.test${path}`), env);
 }
 
 function mockPexels(body: unknown, status = 200) {
@@ -137,5 +137,43 @@ describe("GET /photos/search", () => {
 		expect(response.status).toBe(400);
 		expect(await response.json()).toMatchObject({ error: { code: "bad_request" } });
 		expect(spy).not.toHaveBeenCalled();
+	});
+});
+
+describe("GET /photos/:id", () => {
+	it("returns the mapped photo", async () => {
+		const spy = mockPexels(pexelsPhoto);
+
+		const response = await call("/photos/2014422");
+
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({
+			id: 2014422,
+			avgColor: "#978E82",
+			photographer: { id: 680589, name: "Joey Farina" },
+		});
+		expect(pexelsUrl(spy).pathname).toBe("/v1/photos/2014422");
+	});
+
+	it.each(["abc", "0", "12a", "1.5", "99999999999999999999"])(
+		"rejects id %s with 400 without calling Pexels",
+		async (id) => {
+			const spy = mockPexels(pexelsPhoto);
+
+			const response = await call(`/photos/${id}`);
+
+			expect(response.status).toBe(400);
+			expect(await response.json()).toMatchObject({ error: { code: "bad_request" } });
+			expect(spy).not.toHaveBeenCalled();
+		},
+	);
+
+	it("returns 404 for an unknown photo", async () => {
+		mockPexels({ error: "Not Found" }, 404);
+
+		const response = await call("/photos/1");
+
+		expect(response.status).toBe(404);
+		expect(await response.json()).toMatchObject({ error: { code: "not_found" } });
 	});
 });
