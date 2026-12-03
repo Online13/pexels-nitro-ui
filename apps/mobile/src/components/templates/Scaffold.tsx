@@ -1,5 +1,5 @@
 import { useSafeAreaInsets, View, type ViewProps } from "nitro-ui-renderer";
-import { useTheme } from "../theme";
+import { useTheme } from "../../theme";
 
 export function Scaffold(props: ViewProps) {
   const { top, bottom } = useSafeAreaInsets();
