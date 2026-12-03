@@ -11,6 +11,9 @@ const light = {
   accent: "#047a63",
   accentMuted: "#e6f4f0",
   onAccent: "#ffffff",
+  primary: "#191919",
+  onPrimary: "#ffffff",
+  onPhoto: "#ffffff",
 };
 
 const dark: typeof light = {
@@ -23,9 +26,20 @@ const dark: typeof light = {
   accent: "#34b89a",
   accentMuted: "#12352d",
   onAccent: "#0b1f1a",
+  primary: "#f5f5f5",
+  onPrimary: "#191919",
+  onPhoto: "#ffffff",
 };
 
 export type Theme = typeof light;
+
+export const brand = {
+  nitroOrange: "#ff5a0b",
+  nitroCream: "#f4efe6",
+  nitroInk: "#3b2720",
+  photoScrim: "#000000b3",
+  clear: "#00000000",
+} as const;
 
 export function useTheme(): Theme {
   return useColorScheme() === "dark" ? dark : light;
@@ -78,4 +92,7 @@ export const motion = {
   slide: 0.25,
   pulse: 0.8,
   pulseOpacity: 0.5,
+  reveal: 0.7,
+  revealDamping: 0.82,
+  stagger: 0.06,
 } as const;

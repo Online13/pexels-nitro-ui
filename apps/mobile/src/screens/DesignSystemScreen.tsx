@@ -1,8 +1,9 @@
-import type { Photo, PhotoColor } from "@nitro-ui-pexel/shared";
+import type { PhotoColor } from "@nitro-ui-pexel/shared";
 import { ScrollView, ScrollViewContent, View } from "nitro-ui-renderer";
 import { useState, type ReactNode } from "react";
 import { icons } from "../assets/icons";
 import { Avatar } from "../components/atoms/Avatar";
+import { NitroUILogo, PexelsLogo } from "../components/atoms/BrandLogo";
 import { Button } from "../components/atoms/Button";
 import { Card } from "../components/atoms/Card";
 import { ColorDot } from "../components/atoms/ColorDot";
@@ -28,6 +29,7 @@ import {
   orientationOptions as orientations,
   type OrientationFilter,
 } from "../constants/photoFilters";
+import { samplePhoto } from "../constants/samplePhotos";
 import { radius, spacing, useTheme } from "../theme";
 
 type Category = "curated" | "nature" | "architecture" | "people" | "travel" | "food";
@@ -40,30 +42,6 @@ const categories: readonly TabOption<Category>[] = [
   { value: "travel", label: "Travel" },
   { value: "food", label: "Food" },
 ];
-
-function samplePhoto(id: number, width: number, height: number, avgColor: string, name: string): Photo {
-  const base = `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg`;
-  const sized = (query: string) => `${base}?auto=compress&cs=tinysrgb&${query}`;
-  return {
-    id,
-    width,
-    height,
-    url: `https://www.pexels.com/photo/${id}/`,
-    alt: "Sample photo",
-    avgColor,
-    photographer: { id, name, url: "https://www.pexels.com" },
-    src: {
-      original: base,
-      large2x: sized("dpr=2&h=650&w=940"),
-      large: sized("h=650&w=940"),
-      medium: sized("h=350"),
-      small: sized("h=130"),
-      portrait: sized("fit=crop&h=1200&w=800"),
-      landscape: sized("fit=crop&h=627&w=1200"),
-      tiny: sized("dpr=1&fit=crop&h=200&w=280"),
-    },
-  };
-}
 
 const photos = [
   samplePhoto(1108099, 5184, 3456, "#7A6A54", "Chevanon Photography"),
@@ -157,6 +135,11 @@ export function DesignSystemScreen() {
                 layout={{ flex: 1 }}
               />
             </View>
+          </Section>
+
+          <Section title="Brand logos">
+            <NitroUILogo height={28} />
+            <PexelsLogo height={28} />
           </Section>
 
           <Section title="PageIndicator">

@@ -9,14 +9,14 @@ interface Props {
 export function PageIndicator({ count, index }: Props) {
   const theme = useTheme();
   return (
-    <View layout={{ flexDirection: "row", justifyContent: "center", gap: spacing.sm }}>
+    <View layout={{ flexDirection: "row", gap: spacing.sm }}>
       {Array.from({ length: count }, (_, page) => {
         const active = page === index;
         return (
           <View
             key={page}
             style={{
-              background: active ? theme.accent : theme.border,
+              background: active ? theme.primary : theme.border,
               cornerRadius: radius.full(sizes.pageDot),
             }}
             layout={{

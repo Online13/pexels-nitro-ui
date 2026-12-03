@@ -1,51 +1,51 @@
 import { useNavigation, type StackNavigationProp } from "nitro-ui-navigation";
-import { Image, View } from "nitro-ui-renderer";
+import { View } from "nitro-ui-renderer";
 import { useState } from "react";
-import { icons, type IconSource } from "../assets/icons";
-import logo from "../assets/logo.svg";
+import { icons } from "../assets/icons";
+import { NitroUILogo, PexelsLogo } from "../components/atoms/BrandLogo";
 import { Button } from "../components/atoms/Button";
-import { Icon } from "../components/atoms/Icon";
 import { PageIndicator } from "../components/atoms/PageIndicator";
 import { Text } from "../components/atoms/Text";
 import { Title } from "../components/atoms/Title";
+import { Reveal } from "../components/core/Reveal";
+import { NitroSpeedLines } from "../components/organisms/NitroSpeedLines";
+import { PhotoFan } from "../components/organisms/PhotoFan";
+import { PhotoMosaic } from "../components/organisms/PhotoMosaic";
 import { Scaffold } from "../components/templates/Scaffold";
+import { fanPhotos, mosaicPhotos } from "../constants/samplePhotos";
+import { useRootWidth } from "../hooks/useRootWidth";
 import type { Routes } from "../routes";
 import { completeOnboarding } from "../services/storage/onboarding-storage";
-import { radius, spacing, useTheme } from "../theme";
+import { motion, spacing } from "../theme";
+
+type StepId = "nitro" | "pexels" | "result";
 
 interface Step {
-  icon?: IconSource;
-  title: string;
+  id: StepId;
   body: string;
 }
 
 const steps: readonly Step[] = [
   {
-    title: "Nitro UI is here",
-    body: "A new library to build truly native mobile interfaces with React.",
+    id: "nitro",
+    body: "Truly native iOS and Android apps, written in React. We wanted to see what it can really do, so we built a real app with it.",
   },
   {
-    icon: icons.palette,
-    title: "We wanted to try it",
-    body: "So we built a real app with it instead of a demo, to see what it can do today.",
+    id: "pexels",
+    body: "Every photo comes from the Pexels API, a super API with millions of free images shared by creators around the world.",
   },
   {
-    icon: icons.search,
-    title: "Powered by Pexels",
-    body: "Every photo comes from the Pexels API: free, fast and full of beautiful work by talented photographers.",
-  },
-  {
-    icon: icons.home,
-    title: "Here is the result",
-    body: "nitro pexel. Browse curated photos, search with filters and open any photo in full detail.",
+    id: "result",
+    body: "Browse curated photos, search with filters and open any shot in full detail. All native, all React.",
   },
 ];
 
 const lastStep = steps.length - 1;
-const visualSize = 160;
+const headingHeight = 56;
 
 export function OnboardingScreen() {
   const navigation = useNavigation<StackNavigationProp<Routes>>();
+  const width = useRootWidth();
   const [index, setIndex] = useState(0);
   const step = steps[index];
   const isLast = index === lastStep;
@@ -57,53 +57,71 @@ export function OnboardingScreen() {
   };
 
   return (
-    <Scaffold layout={{ paddingHorizontal: spacing.screen }}>
-      <View layout={{ flex: 1, justifyContent: "center", alignItems: "center", gap: spacing.xxl }}>
-        <StepVisual icon={step.icon} />
-        <View layout={{ alignItems: "center", gap: spacing.md, paddingHorizontal: spacing.lg }}>
-          <Title size="large" textAlign="center">
-            {step.title}
-          </Title>
-          <Text variant="secondary" textAlign="center">
-            {step.body}
-          </Text>
-        </View>
-      </View>
-      <View layout={{ gap: spacing.xl }}>
+    <Scaffold>
+      <View layout={{ paddingHorizontal: spacing.xl, paddingVertical: spacing.sm }}>
         <PageIndicator count={steps.length} index={index} />
-        <View layout={{ flexDirection: "row", gap: spacing.md }}>
-          {index > 0 ? (
-            <Button
-              title="Back"
-              variant="secondary"
-              onPress={() => setIndex(index - 1)}
-              layout={{ flex: 1 }}
-            />
-          ) : null}
-          <Button
-            title={isLast ? "Get started" : "Next"}
-            onPress={isLast ? () => navigation.replace("Home") : next}
-            layout={{ flex: 1 }}
-          />
+      </View>
+      <View key={step.id} layout={{ flex: 1 }}>
+        <View
+          layout={{
+            flex: 1,
+            marginTop: spacing.lg,
+            paddingHorizontal: step.id === "pexels" ? spacing.screen : spacing.xl,
+          }}
+        >
+          <StepIllustration id={step.id} width={width} />
         </View>
+        <Reveal
+          delay={motion.stagger * 2}
+          fromY={spacing.lg}
+          layout={{ paddingHorizontal: spacing.xl, paddingTop: spacing.xl, gap: spacing.md }}
+        >
+          <StepHeading id={step.id} />
+          <Text color="secondary">{step.body}</Text>
+        </Reveal>
+      </View>
+      <View
+        layout={{
+          flexDirection: "row",
+          gap: spacing.md,
+          paddingHorizontal: spacing.xl,
+          paddingTop: spacing.xl,
+        }}
+      >
+        {index > 0 ? (
+          <Button
+            title="Back"
+            variant="secondary"
+            icon={icons.back}
+            onPress={() => setIndex(index - 1)}
+          />
+        ) : null}
+        <Button
+          title={isLast ? "Get started" : "Next"}
+          onPress={isLast ? () => navigation.replace("Home") : next}
+          layout={{ flex: 1 }}
+        />
       </View>
     </Scaffold>
   );
 }
 
-function StepVisual({ icon }: { icon?: IconSource }) {
-  const theme = useTheme();
-  if (!icon) {
-    return (
-      <Image image={logo} resizeMode="contain" layout={{ width: visualSize * 1.5, height: visualSize }} />
-    );
+function StepHeading({ id }: { id: StepId }) {
+  if (id === "nitro") {
+    return <NitroUILogo height={headingHeight} />;
   }
-  return (
-    <View
-      style={{ background: theme.accentMuted, cornerRadius: radius.full(visualSize) }}
-      layout={{ width: visualSize, height: visualSize, alignItems: "center", justifyContent: "center" }}
-    >
-      <Icon source={icon} size={visualSize / 2.5} color={theme.accent} />
-    </View>
-  );
+  if (id === "pexels") {
+    return <PexelsLogo height={headingHeight} />;
+  }
+  return <Title size="large">Here is nitro pexel</Title>;
+}
+
+function StepIllustration({ id, width }: { id: StepId; width: number }) {
+  if (id === "nitro") {
+    return <NitroSpeedLines width={width - spacing.xl * 2} />;
+  }
+  if (id === "pexels") {
+    return <PhotoMosaic photos={mosaicPhotos} width={width - spacing.screen * 2} />;
+  }
+  return <PhotoFan photos={fanPhotos} width={width - spacing.xl * 2} />;
 }
