@@ -1,4 +1,4 @@
-import { useColorScheme } from "nitro-ui-renderer";
+import { useColorScheme, type FontWeight } from "nitro-ui-renderer";
 
 // Palette sampled from the mockups (light). Dark is derived, not in the mockups.
 const light = {
@@ -30,3 +30,49 @@ export type Theme = typeof light;
 export function useTheme(): Theme {
   return useColorScheme() === "dark" ? dark : light;
 }
+
+export const typography = {
+  largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: "bold" },
+  title: { fontSize: 24, lineHeight: 30, fontWeight: "bold" },
+  heading: { fontSize: 20, lineHeight: 25, fontWeight: "semibold" },
+  body: { fontSize: 17, lineHeight: 22, fontWeight: "regular" },
+  bodyStrong: { fontSize: 17, lineHeight: 22, fontWeight: "medium" },
+  secondary: { fontSize: 15, lineHeight: 20, fontWeight: "regular" },
+  caption: { fontSize: 13, lineHeight: 18, fontWeight: "regular" },
+} as const satisfies Record<string, { fontSize: number; lineHeight: number; fontWeight: FontWeight }>;
+
+export type TypographyVariant = keyof typeof typography;
+
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  xxl: 32,
+  screen: 16,
+} as const;
+
+export const radius = {
+  sm: 12,
+  md: 16,
+  lg: 20,
+  full: (size: number) => size / 2,
+} as const;
+
+export const sizes = {
+  hitTarget: 44,
+  icon: 24,
+  avatar: 44,
+  swatch: 28,
+  colorDot: 14,
+  hairline: 1,
+  underline: 2,
+} as const;
+
+export const motion = {
+  press: 0.15,
+  pressScale: 0.95,
+  fade: 0.2,
+  slide: 0.25,
+} as const;
