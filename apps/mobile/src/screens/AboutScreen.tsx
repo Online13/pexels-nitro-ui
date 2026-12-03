@@ -1,13 +1,20 @@
 import { Linking } from "nitro-ui-core";
 import { ScrollView, ScrollViewContent, View } from "nitro-ui-renderer";
+import { useState } from "react";
 import { Card } from "../components/atoms/Card";
 import { Text } from "../components/atoms/Text";
 import { Title } from "../components/atoms/Title";
+import { ChipGroup, type ChipOption } from "../components/molecules/ChipGroup";
 import { ListRow } from "../components/molecules/ListRow";
 import { ScreenHeader } from "../components/molecules/ScreenHeader";
 import { SectionLabel } from "../components/molecules/SectionLabel";
 import { ListGroup } from "../components/organisms/ListGroup";
 import { Scaffold } from "../components/templates/Scaffold";
+import {
+  getThemePreference,
+  setThemePreference,
+  type ThemePreference,
+} from "../services/storage/theme-storage";
 import { spacing } from "../theme";
 
 interface LinkRow {
@@ -15,6 +22,12 @@ interface LinkRow {
   subtitle: string;
   url: string;
 }
+
+const themeOptions: readonly ChipOption<ThemePreference>[] = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
 
 const credits: readonly LinkRow[] = [
   {
@@ -62,12 +75,29 @@ export function AboutScreen() {
               </Text>
               <Text variant="caption">Version 1.0</Text>
             </Card>
+            <AppearanceSection />
             <LinkSection label="Credits" rows={credits} />
             <LinkSection label="Project" rows={project} />
           </View>
         </ScrollViewContent>
       </ScrollView>
     </Scaffold>
+  );
+}
+
+function AppearanceSection() {
+  const [preference, setPreference] = useState(getThemePreference);
+
+  const select = (next: ThemePreference) => {
+    setThemePreference(next);
+    setPreference(next);
+  };
+
+  return (
+    <View>
+      <SectionLabel label="Appearance" />
+      <ChipGroup options={themeOptions} value={preference} onChange={select} />
+    </View>
   );
 }
 
