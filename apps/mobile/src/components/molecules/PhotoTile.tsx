@@ -11,9 +11,17 @@ interface Props {
   height?: number;
   onPress?: (photo: Photo) => void;
   source?: keyof Photo["src"];
+  rounded?: boolean;
 }
 
-export function PhotoTile({ photo, width, height: fixedHeight, onPress, source = "medium" }: Props) {
+export function PhotoTile({
+  photo,
+  width,
+  height: fixedHeight,
+  onPress,
+  source = "medium",
+  rounded = true,
+}: Props) {
   const [loaded, setLoaded] = useState(false);
   const image = useRef<ViewRef>(null);
   const url = photo.src[source];
@@ -56,7 +64,11 @@ export function PhotoTile({ photo, width, height: fixedHeight, onPress, source =
     <Pressable
       onPress={onPress ? () => onPress(photo) : undefined}
       disabled={!onPress}
-      style={{ background: photo.avgColor, cornerRadius: radius.md, cornerCurve: "continuous" }}
+      style={{
+        background: photo.avgColor,
+        cornerRadius: rounded ? radius.md : 0,
+        cornerCurve: "continuous",
+      }}
       layout={{ width, height, overflow: "hidden" }}
     >
       <View ref={image} layout={{ width, height }}>

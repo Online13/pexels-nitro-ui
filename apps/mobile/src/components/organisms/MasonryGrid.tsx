@@ -1,6 +1,12 @@
 import type { Photo } from "@nitro-ui-pexel/shared";
-import { createListDataSource, List, View, type ListRenderers } from "nitro-ui-renderer";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  createListDataSource,
+  List,
+  View,
+  type ListItem,
+  type ListRenderers,
+} from "nitro-ui-renderer";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { FeedStatus, PhotoFeed } from "../../hooks/usePhotoFeed";
 import { useRootWidth } from "../../hooks/useRootWidth";
 import { spacing } from "../../theme";
@@ -15,6 +21,7 @@ const minBlockTiles = 4;
 const maxBlockTiles = 10;
 const balanceTolerance = 0.25;
 const footerHeight = 88;
+const statusHeight = 420;
 
 interface Tile {
   photo: Photo;
@@ -36,15 +43,27 @@ interface Footer {
   count: number;
 }
 
-type Rows = { block: Block; footer: Footer };
+interface Status {
+  status: FeedStatus;
+  error: string | null;
+  emptyMessage: string;
+}
+
+type Rows = { header: ReactNode; status: Status; block: Block; footer: Footer };
 
 interface Props {
   feed: PhotoFeed;
   onPressPhoto: (photo: Photo) => void;
   emptyMessage?: string;
+  header?: ReactNode;
 }
 
-export function MasonryGrid({ feed, onPressPhoto, emptyMessage = "No photos found." }: Props) {
+export function MasonryGrid({
+  feed,
+  onPressPhoto,
+  emptyMessage = "No photos found.",
+  header,
+}: Props) {
   const width = useRootWidth();
   const columnWidth = (width - spacing.screen * 2 - gap) / 2;
   const handlers = useRef({ feed, onPressPhoto });
@@ -53,6 +72,11 @@ export function MasonryGrid({ feed, onPressPhoto, emptyMessage = "No photos foun
   const [dataSource] = useState(() =>
     createListDataSource<Rows>({
       isContentEqualByType: {
+        header: (previous, next) => previous.data === next.data,
+        status: (previous, next) =>
+          previous.data.status === next.data.status &&
+          previous.data.error === next.data.error &&
+          previous.data.emptyMessage === next.data.emptyMessage,
         block: (previous, next) => previous.data.signature === next.data.signature,
         footer: (previous, next) =>
           previous.data.status === next.data.status &&
@@ -67,22 +91,59 @@ export function MasonryGrid({ feed, onPressPhoto, emptyMessage = "No photos foun
     [feed.photos, columnWidth],
   );
 
+  const hasHeader = header !== undefined;
+  const placeholder =
+    feed.status === "loading" ||
+    feed.status === "error" ||
+    columnWidth <= 0 ||
+    feed.photos.length === 0;
+
   useEffect(() => {
-    dataSource.replaceData([
-      ...blocks.map((block) => ({
-        key: String(block.columns[0][0].photo.id),
-        type: "block" as const,
-        data: block,
-        height: block.height + gap,
-      })),
-      {
+    const rows: ListItem<Rows>[] = [];
+    if (hasHeader) {
+      rows.push({ key: "header", type: "header", data: header });
+    }
+    if (hasHeader && placeholder) {
+      rows.push({
+        key: "status",
+        type: "status",
+        data: {
+          status: columnWidth <= 0 ? "loading" : feed.status,
+          error: feed.error,
+          emptyMessage,
+        },
+        height: statusHeight,
+      });
+    } else {
+      for (const block of blocks) {
+        rows.push({
+          key: String(block.columns[0][0].photo.id),
+          type: "block",
+          data: block,
+          height: block.height + gap,
+        });
+      }
+      rows.push({
         key: "footer",
-        type: "footer" as const,
+        type: "footer",
         data: { status: feed.status, hasMore: feed.hasMore, count: feed.photos.length },
         height: footerHeight,
-      },
-    ]);
-  }, [dataSource, blocks, feed.status, feed.hasMore, feed.photos.length]);
+      });
+    }
+    dataSource.replaceData(rows);
+  }, [
+    dataSource,
+    blocks,
+    hasHeader,
+    header,
+    placeholder,
+    columnWidth,
+    emptyMessage,
+    feed.status,
+    feed.error,
+    feed.hasMore,
+    feed.photos.length,
+  ]);
 
   useEffect(() => () => dataSource.release(), [dataSource]);
 
@@ -91,10 +152,18 @@ export function MasonryGrid({ feed, onPressPhoto, emptyMessage = "No photos foun
     const loadMore = () => handlers.current.feed.loadMore();
     const retry = () => handlers.current.feed.retry();
     return {
+      header: ({ item }) => item.data,
+      status: ({ item }) => <StatusRow status={item.data} onRetry={retry} />,
       block: ({ item }) => <BlockRow block={item.data} onPress={press} />,
       footer: ({ item }) => <GridFooter footer={item.data} onEndReached={loadMore} onRetry={retry} />,
     };
   }, []);
+
+  if (hasHeader) {
+    return (
+      <List dataSource={dataSource} renderers={renderers} showsVerticalScrollIndicator={false} />
+    );
+  }
 
   if (feed.status === "loading" || columnWidth <= 0) {
     return <PhotoGridSkeleton />;
@@ -115,18 +184,36 @@ export function MasonryGrid({ feed, onPressPhoto, emptyMessage = "No photos foun
   }
 
   return (
-    <List
-      dataSource={dataSource}
-      renderers={renderers}
-      showsVerticalScrollIndicator={false}
-      contentPadding={{ left: spacing.screen, right: spacing.screen }}
-    />
+    <List dataSource={dataSource} renderers={renderers} showsVerticalScrollIndicator={false} />
+  );
+}
+
+function StatusRow({ status, onRetry }: { status: Status; onRetry: () => void }) {
+  if (status.status === "loading") {
+    return (
+      <View layout={{ height: statusHeight }}>
+        <PhotoGridSkeleton />
+      </View>
+    );
+  }
+  return (
+    <View layout={{ height: statusHeight }}>
+      {status.status === "error" ? (
+        <StateView
+          state="error"
+          message={status.error ?? "Something went wrong."}
+          onRetry={onRetry}
+        />
+      ) : (
+        <StateView state="empty" message={status.emptyMessage} />
+      )}
+    </View>
   );
 }
 
 function BlockRow({ block, onPress }: { block: Block; onPress: (photo: Photo) => void }) {
   return (
-    <View layout={{ flexDirection: "row", gap, paddingBottom: gap }}>
+    <View layout={{ flexDirection: "row", gap, paddingBottom: gap, paddingHorizontal: spacing.screen }}>
       {block.columns.map((tiles, column) => (
         <View key={column} layout={{ width: block.columnWidth, gap }}>
           {tiles.map((tile) => (
