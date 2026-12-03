@@ -1,6 +1,6 @@
 import { withCache } from "./cache";
 import { errorResponse, HttpError } from "./http";
-import { getCurated, searchPhotos } from "./photos";
+import { getCurated, getPhoto, searchPhotos } from "./photos";
 
 export type RouteParams = Record<string, string | undefined>;
 
@@ -12,6 +12,8 @@ type Route = { pattern: URLPattern; handler: Handler };
 const routes: Route[] = [
 	{ pattern: new URLPattern({ pathname: "/photos/curated" }), handler: getCurated },
 	{ pattern: new URLPattern({ pathname: "/photos/search" }), handler: searchPhotos },
+	// After the static /photos/* routes: `:id` would also match "curated" and "search".
+	{ pattern: new URLPattern({ pathname: "/photos/:id" }), handler: getPhoto },
 ];
 
 export default {
