@@ -81,3 +81,61 @@ describe("GET /photos/curated", () => {
 		expect(await response.json()).toMatchObject({ nextPage: null });
 	});
 });
+
+describe("GET /photos/search", () => {
+	it("returns a mapped page of search results", async () => {
+		const spy = mockPexels(pexelsPage());
+
+		const response = await call("/photos/search?query=ocean");
+
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({ page: 1, nextPage: 2, items: [{ id: 2014422 }] });
+		expect(pexelsUrl(spy).pathname).toBe("/v1/search");
+		expect(pexelsUrl(spy).searchParams.get("query")).toBe("ocean");
+	});
+
+	it("trims the query", async () => {
+		const spy = mockPexels(pexelsPage());
+
+		await call("/photos/search?query=%20mountain%20lake%20");
+
+		expect(pexelsUrl(spy).searchParams.get("query")).toBe("mountain lake");
+	});
+
+	it("forwards orientation, color, page and perPage", async () => {
+		const spy = mockPexels(pexelsPage());
+
+		await call("/photos/search?query=ocean&orientation=portrait&color=blue&page=2&perPage=40");
+
+		const params = pexelsUrl(spy).searchParams;
+		expect(params.get("orientation")).toBe("portrait");
+		expect(params.get("color")).toBe("blue");
+		expect(params.get("page")).toBe("2");
+		expect(params.get("per_page")).toBe("40");
+	});
+
+	it("omits empty filters", async () => {
+		const spy = mockPexels(pexelsPage());
+
+		await call("/photos/search?query=ocean&orientation=&color=");
+
+		expect(pexelsUrl(spy).searchParams.has("orientation")).toBe(false);
+		expect(pexelsUrl(spy).searchParams.has("color")).toBe(false);
+	});
+
+	it.each([
+		["missing query", ""],
+		["blank query", "query=%20%20"],
+		["invalid orientation", "query=ocean&orientation=round"],
+		["invalid color", "query=ocean&color=%23ffffff"],
+		["invalid page", "query=ocean&page=0"],
+	])("rejects %s with 400 without calling Pexels", async (_case, query) => {
+		const spy = mockPexels(pexelsPage());
+
+		const response = await call(`/photos/search?${query}`);
+
+		expect(response.status).toBe(400);
+		expect(await response.json()).toMatchObject({ error: { code: "bad_request" } });
+		expect(spy).not.toHaveBeenCalled();
+	});
+});

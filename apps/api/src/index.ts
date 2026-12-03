@@ -1,5 +1,5 @@
 import { errorResponse, HttpError } from "./http";
-import { getCurated } from "./photos";
+import { getCurated, searchPhotos } from "./photos";
 
 export type RouteParams = Record<string, string | undefined>;
 
@@ -8,7 +8,10 @@ type Handler = (request: Request, env: Env, params: RouteParams) => Promise<Resp
 type Route = { pattern: URLPattern; handler: Handler };
 
 /** GET routes, matched in order. */
-const routes: Route[] = [{ pattern: new URLPattern({ pathname: "/photos/curated" }), handler: getCurated }];
+const routes: Route[] = [
+	{ pattern: new URLPattern({ pathname: "/photos/curated" }), handler: getCurated },
+	{ pattern: new URLPattern({ pathname: "/photos/search" }), handler: searchPhotos },
+];
 
 export default {
 	async fetch(request, env): Promise<Response> {

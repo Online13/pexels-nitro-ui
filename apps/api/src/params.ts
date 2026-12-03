@@ -13,6 +13,24 @@ export function parsePagination(searchParams: URLSearchParams): Pagination {
 	return { page, perPage: Math.min(perPage, PER_PAGE_MAX) };
 }
 
+/**
+ * Reads an optional enum value from the query string.
+ * Returns undefined when absent or empty, throws 400 when not one of `values`.
+ */
+export function parseEnum<T extends string>(
+	searchParams: URLSearchParams,
+	name: string,
+	values: readonly T[],
+	isValue: (value: string) => value is T,
+): T | undefined {
+	const raw = searchParams.get(name);
+	if (raw === null || raw === "") return undefined;
+	if (!isValue(raw)) {
+		throw new HttpError("bad_request", `${name} must be one of: ${values.join(", ")}`);
+	}
+	return raw;
+}
+
 function parsePositiveInt(searchParams: URLSearchParams, name: string): number | undefined {
 	const raw = searchParams.get(name);
 	if (raw === null) return undefined;
