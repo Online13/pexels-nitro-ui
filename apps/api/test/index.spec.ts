@@ -1,3 +1,4 @@
+import { createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import worker from "../src/index";
@@ -5,8 +6,11 @@ import worker from "../src/index";
 // Typed `Request` for `worker.fetch()`, as in the Workers vitest template.
 const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
 
-function call(path: string, init?: { method?: string }) {
-	return worker.fetch(new IncomingRequest(`http://api.test${path}`, init), env);
+async function call(path: string, init?: { method?: string }) {
+	const ctx = createExecutionContext();
+	const response = await worker.fetch(new IncomingRequest(`http://api.test${path}`, init), env, ctx);
+	await waitOnExecutionContext(ctx);
+	return response;
 }
 
 describe("router", () => {
