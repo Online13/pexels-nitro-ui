@@ -15,7 +15,6 @@ import { ChipGroup } from "../components/molecules/ChipGroup";
 import { ListRow } from "../components/molecules/ListRow";
 import { PhotoGridSkeleton } from "../components/molecules/PhotoGridSkeleton";
 import { PhotoTile } from "../components/molecules/PhotoTile";
-import { ScreenHeader } from "../components/molecules/ScreenHeader";
 import { SearchField } from "../components/molecules/SearchField";
 import { SectionLabel } from "../components/molecules/SectionLabel";
 import { StateView } from "../components/molecules/StateView";
@@ -86,23 +85,14 @@ export function DesignSystemScreen() {
 
   return (
     <Scaffold layout={{ paddingBottom: 0 }}>
+      <AppBar>
+        <AppBarBackButton />
+        <AppBarTitle>Design system</AppBarTitle>
+      </AppBar>
       <ScrollView layout={{ flex: 1 }}>
-        <ScrollViewContent layout={{ paddingBottom: spacing.xxl, gap: spacing.xl }}>
-          <ScreenHeader
-            title="nitro pexel"
-            trailing={
-              <View layout={{ alignItems: "flex-end" }}>
-                <Text variant="secondary">Photos provided</Text>
-                <View layout={{ flexDirection: "row", alignItems: "baseline" }}>
-                  <Text variant="secondary">by </Text>
-                  <Link url="https://www.pexels.com" variant="secondary">
-                    Pexels
-                  </Link>
-                </View>
-              </View>
-            }
-          />
-
+        <ScrollViewContent
+          layout={{ paddingTop: spacing.md, paddingBottom: spacing.xxl, gap: spacing.xl }}
+        >
           <Section title="Last action">
             <Text variant="strong" color="accent">
               {lastAction}

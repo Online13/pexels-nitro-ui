@@ -18,7 +18,7 @@ export function AppBar({ children }: AppBarProps) {
         alignItems: "center",
         justifyContent: "space-between",
         minHeight: sizes.hitTarget,
-        paddingHorizontal: spacing.xs,
+        paddingHorizontal: spacing.md,
       }}
     >
       {children}
@@ -32,16 +32,27 @@ interface AppBarBackButtonProps {
 
 export function AppBarBackButton({ onPress }: AppBarBackButtonProps) {
   const navigation = useNavigation();
-  return <IconButton icon={icons.back} onPress={onPress ?? (() => navigation.goBack())} />;
+  return (
+    <IconButton
+      icon={icons.back}
+      onPress={onPress ?? (() => navigation.goBack())}
+    />
+  );
 }
 
 interface AppBarTitleProps {
   children: string;
+  centered?: boolean;
 }
 
-export function AppBarTitle({ children }: AppBarTitleProps) {
+export function AppBarTitle({ children, centered = false }: AppBarTitleProps) {
   return (
-    <Title numberOfLines={1} layout={{ flex: 1, paddingHorizontal: spacing.sm }}>
+    <Title
+      size="small"
+      numberOfLines={1}
+      textAlign={centered ? "center" : "start"}
+      layout={{ flex: 1, paddingHorizontal: spacing.sm, flexShrink: 1 }}
+    >
       {children}
     </Title>
   );
