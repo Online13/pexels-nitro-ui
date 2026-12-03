@@ -1,0 +1,22 @@
+{
+  "environment": "bare",
+  "cxxNamespace": [
+    "app",
+    "photoactions"
+  ],
+  "apple": {
+    "moduleName": "PhotoActions"
+  },
+  "android": {
+    "namespace": [
+      "app",
+      "photoactions"
+    ],
+    "cxxLibName": "PhotoActions"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}
