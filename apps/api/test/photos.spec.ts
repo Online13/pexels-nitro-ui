@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { dispatch } from "../src/index";
+import type { PexelsPhoto } from "../src/pexels";
 import { pexelsPage, pexelsPhoto } from "./fixtures";
 
 const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
@@ -175,5 +176,87 @@ describe("GET /photos/:id", () => {
 
 		expect(response.status).toBe(404);
 		expect(await response.json()).toMatchObject({ error: { code: "not_found" } });
+	});
+
+	it("does not shadow /photos/curated or /photos/search", async () => {
+		const spy = mockPexels(pexelsPage());
+
+		await call("/photos/curated");
+		await call("/photos/search?query=ocean");
+
+		expect(spy.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual(["/v1/curated", "/v1/search"]);
+	});
+});
+
+describe("GET /photos/:id/similar", () => {
+	const other = { ...pexelsPhoto, id: 111 };
+
+	/** Answers /photos/:id with `source` and /search with a page holding the source and another photo. */
+	function mockSimilar(source: PexelsPhoto) {
+		return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+			const url = new URL(String(input));
+			if (url.pathname.startsWith("/v1/photos/")) return Response.json(source);
+			return Response.json(pexelsPage({ photos: [source, other] }));
+		});
+	}
+
+	function searchUrl(spy: ReturnType<typeof mockSimilar>): URL {
+		const call = spy.mock.calls.find(([input]) => new URL(String(input)).pathname === "/v1/search");
+		if (!call) throw new Error("Pexels /search was not called");
+		return new URL(String(call[0]));
+	}
+
+	it("searches with the alt text and the same orientation, excluding the source photo", async () => {
+		const spy = mockSimilar({ ...pexelsPhoto, width: 3000, height: 4000 });
+
+		const response = await call("/photos/2014422/similar?perPage=10");
+
+		expect(response.status).toBe(200);
+		const body = (await response.json()) as { items: { id: number }[] };
+		expect(body.items.map((item) => item.id)).toEqual([111]);
+		const params = searchUrl(spy).searchParams;
+		expect(params.get("query")).toBe("Brown Rocks During Golden Hour");
+		expect(params.get("orientation")).toBe("portrait");
+		expect(params.has("color")).toBe(false);
+		expect(params.get("per_page")).toBe("10");
+	});
+
+	it.each([
+		[4000, 3000, "landscape"],
+		[3000, 3000, "square"],
+	])("derives orientation from %ix%i as %s", async (width, height, orientation) => {
+		const spy = mockSimilar({ ...pexelsPhoto, width, height });
+
+		await call("/photos/2014422/similar");
+
+		expect(searchUrl(spy).searchParams.get("orientation")).toBe(orientation);
+	});
+
+	it("falls back to a broad query filtered by average color when alt is empty", async () => {
+		const spy = mockSimilar({ ...pexelsPhoto, alt: "  " });
+
+		await call("/photos/2014422/similar");
+
+		const params = searchUrl(spy).searchParams;
+		expect(params.get("query")).toBe("photo");
+		expect(params.get("color")).toBe("#978E82");
+	});
+
+	it("returns 404 when the source photo does not exist", async () => {
+		const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("", { status: 404 }));
+
+		const response = await call("/photos/999999999/similar");
+
+		expect(response.status).toBe(404);
+		expect(spy).toHaveBeenCalledTimes(1);
+	});
+
+	it("rejects an invalid id with 400 without calling Pexels", async () => {
+		const spy = mockSimilar(pexelsPhoto);
+
+		const response = await call("/photos/abc/similar");
+
+		expect(response.status).toBe(400);
+		expect(spy).not.toHaveBeenCalled();
 	});
 });
