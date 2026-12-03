@@ -218,9 +218,9 @@ function BlockRow({ block, onPress }: { block: Block; onPress: (photo: Photo) =>
     <View layout={{ flexDirection: "row", gap, paddingBottom: gap, paddingHorizontal: spacing.screen }}>
       {block.columns.map((tiles, column) => (
         <View key={column} layout={{ width: block.columnWidth, gap }}>
-          {tiles.map((tile) => (
+          {tiles.map((tile, index) => (
             <PhotoTile
-              key={tile.photo.id}
+              key={index}
               photo={tile.photo}
               width={block.columnWidth}
               height={tile.height}

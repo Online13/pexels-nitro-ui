@@ -24,6 +24,7 @@ export function PhotoTile({
 }: Props) {
   const [loaded, setLoaded] = useState(false);
   const image = useRef<ViewRef>(null);
+  const currentUrl = useRef(photo.src[source]);
   const url = photo.src[source];
   const height = fixedHeight ?? (width * photo.height) / photo.width;
 
@@ -35,13 +36,16 @@ export function PhotoTile({
           throw new Error(`Image request failed: ${response.status}`);
         }
         const bytes = await response.arrayBuffer();
-        setLoaded(true);
+        if (currentUrl.current === url) {
+          setLoaded(true);
+        }
         return bytes;
       }),
     [url],
   );
 
   useEffect(() => {
+    currentUrl.current = url;
     setLoaded(false);
     if (image.current) {
       image.current.opacity = 0;
