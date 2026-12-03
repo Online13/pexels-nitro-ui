@@ -1,3 +1,4 @@
+import { withCache } from "./cache";
 import { errorResponse, HttpError } from "./http";
 import { getCurated, searchPhotos } from "./photos";
 
@@ -14,20 +15,29 @@ const routes: Route[] = [
 ];
 
 export default {
-	async fetch(request, env): Promise<Response> {
+	async fetch(request, env, ctx): Promise<Response> {
 		try {
 			if (request.method !== "GET") {
 				throw new HttpError("method_not_allowed", `Method ${request.method} not allowed`);
 			}
 
-			for (const route of routes) {
-				const match = route.pattern.exec(request.url);
-				if (match) return await route.handler(request, env, match.pathname.groups);
-			}
-
-			throw new HttpError("not_found", `No route for ${new URL(request.url).pathname}`);
+			return await withCache(request, ctx, () => dispatch(request, env));
 		} catch (error) {
 			return errorResponse(error);
 		}
 	},
 } satisfies ExportedHandler<Env>;
+
+/** Routes a GET request without caching. Errors become `ApiError` responses, so they are never cached. */
+export async function dispatch(request: Request, env: Env): Promise<Response> {
+	try {
+		for (const route of routes) {
+			const match = route.pattern.exec(request.url);
+			if (match) return await route.handler(request, env, match.pathname.groups);
+		}
+
+		throw new HttpError("not_found", `No route for ${new URL(request.url).pathname}`);
+	} catch (error) {
+		return errorResponse(error);
+	}
+}
