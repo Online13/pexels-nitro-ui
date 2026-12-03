@@ -10,7 +10,7 @@ import { AboutScreen } from "./screens/AboutScreen";
 import { DetailScreen } from "./screens/DetailScreen";
 import { DesignSystemScreen } from "./screens/DesignSystemScreen";
 
-type Routes = {
+export type Routes = {
   Tab: undefined;
   Detail: { id: string };
 };

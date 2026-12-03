@@ -8,15 +8,16 @@ import { Pressable } from "../core/Pressable";
 interface Props {
   photo: Photo;
   width: number;
+  height?: number;
   onPress?: (photo: Photo) => void;
   source?: keyof Photo["src"];
 }
 
-export function PhotoTile({ photo, width, onPress, source = "medium" }: Props) {
+export function PhotoTile({ photo, width, height: fixedHeight, onPress, source = "medium" }: Props) {
   const [loaded, setLoaded] = useState(false);
   const image = useRef<ViewRef>(null);
   const url = photo.src[source];
-  const height = (width * photo.height) / photo.width;
+  const height = fixedHeight ?? (width * photo.height) / photo.width;
 
   const loader = useMemo(
     () =>
