@@ -3,6 +3,10 @@ import {
   createStackNavigator,
   NavigationContainer,
 } from "nitro-ui-navigation";
+import { Platform } from "nitro-ui-core";
+import homeIcon from "./assets/icons/home.svg";
+import searchIcon from "./assets/icons/search.svg";
+import infoIcon from "./assets/icons/info.svg";
 import { HomeScreen } from "./screens/HomeScreen";
 import { SearchScreen } from "./screens/SearchScreen";
 import { AboutScreen } from "./screens/AboutScreen";
@@ -39,9 +43,36 @@ export function Root() {
 function TabNavigator() {
   return (
     <Tab.Navigator initialRouteName="Home">
-      <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Search" component={SearchScreen} />
-      <Tab.Screen name="About" component={AboutScreen} />
+      <Tab.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{
+          tabBarIcon: Platform.select({
+            ios: { sfSymbol: "house" },
+            android: homeIcon,
+          }),
+        }}
+      />
+      <Tab.Screen
+        name="Search"
+        component={SearchScreen}
+        options={{
+          tabBarIcon: Platform.select({
+            ios: { sfSymbol: "magnifyingglass" },
+            android: searchIcon,
+          }),
+        }}
+      />
+      <Tab.Screen
+        name="About"
+        component={AboutScreen}
+        options={{
+          tabBarIcon: Platform.select({
+            ios: { sfSymbol: "info.circle" },
+            android: infoIcon,
+          }),
+        }}
+      />
     </Tab.Navigator>
   );
 }

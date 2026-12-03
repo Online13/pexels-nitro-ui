@@ -1,29 +1,28 @@
 import { useColorScheme } from "nitro-ui-renderer";
 
+// Palette sampled from the mockups (light). Dark is derived, not in the mockups.
 const light = {
-  background: "#f5f3ee",
+  background: "#ffffff",
   surface: "#ffffff",
-  surfaceMuted: "#ebe8e1",
-  border: "#e3dfd6",
-  text: "#1c1b19",
-  textSecondary: "#6b675f",
-  textTertiary: "#9a958b",
-  accent: "#d9623b",
+  surfaceMuted: "#f4f5f6",
+  border: "#e8eaed",
+  text: "#2c343e",
+  textSecondary: "#5f6670",
+  accent: "#047a63",
+  accentMuted: "#e6f4f0",
   onAccent: "#ffffff",
-  shadow: "#1c1b1914",
 };
 
 const dark: typeof light = {
-  background: "#121110",
-  surface: "#1d1c1a",
-  surfaceMuted: "#2a2826",
-  border: "#2f2d2a",
-  text: "#f3f1ec",
-  textSecondary: "#aaa59c",
-  textTertiary: "#77736b",
-  accent: "#ec7a52",
-  onAccent: "#ffffff",
-  shadow: "#00000000",
+  background: "#111418",
+  surface: "#1a1e23",
+  surfaceMuted: "#22272e",
+  border: "#2c323a",
+  text: "#eef0f2",
+  textSecondary: "#9aa1ab",
+  accent: "#34b89a",
+  accentMuted: "#12352d",
+  onAccent: "#0b1f1a",
 };
 
 export type Theme = typeof light;
