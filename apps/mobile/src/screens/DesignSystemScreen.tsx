@@ -1,4 +1,4 @@
-import type { Orientation, Photo, PhotoColor } from "@nitro-ui-pexel/shared";
+import type { Photo, PhotoColor } from "@nitro-ui-pexel/shared";
 import { ScrollView, ScrollViewContent, View } from "nitro-ui-renderer";
 import { useState, type ReactNode } from "react";
 import { icons } from "../assets/icons";
@@ -11,7 +11,7 @@ import { Link } from "../components/atoms/Link";
 import { Text, type TextVariant } from "../components/atoms/Text";
 import { Title, type TitleSize } from "../components/atoms/Title";
 import { AppBar, AppBarAction, AppBarBackButton, AppBarTitle } from "../components/molecules/AppBar";
-import { ChipGroup, type ChipOption } from "../components/molecules/ChipGroup";
+import { ChipGroup } from "../components/molecules/ChipGroup";
 import { ListRow } from "../components/molecules/ListRow";
 import { PhotoGridSkeleton } from "../components/molecules/PhotoGridSkeleton";
 import { PhotoTile } from "../components/molecules/PhotoTile";
@@ -19,14 +19,18 @@ import { ScreenHeader } from "../components/molecules/ScreenHeader";
 import { SearchField } from "../components/molecules/SearchField";
 import { SectionLabel } from "../components/molecules/SectionLabel";
 import { StateView } from "../components/molecules/StateView";
-import { SwatchRow, type Swatch } from "../components/molecules/SwatchRow";
+import { SwatchRow } from "../components/molecules/SwatchRow";
 import { ListGroup } from "../components/organisms/ListGroup";
 import { Tabs, type TabOption } from "../components/organisms/Tabs";
 import { Scaffold } from "../components/templates/Scaffold";
+import {
+  colorSwatches as swatches,
+  orientationOptions as orientations,
+  type OrientationFilter,
+} from "../constants/photoFilters";
 import { radius, spacing, useTheme } from "../theme";
 
 type Category = "curated" | "nature" | "architecture" | "people" | "travel" | "food";
-type OrientationFilter = Orientation | "all";
 
 const categories: readonly TabOption<Category>[] = [
   { value: "curated", label: "Curated" },
@@ -35,28 +39,6 @@ const categories: readonly TabOption<Category>[] = [
   { value: "people", label: "People" },
   { value: "travel", label: "Travel" },
   { value: "food", label: "Food" },
-];
-
-const orientations: readonly ChipOption<OrientationFilter>[] = [
-  { value: "all", label: "All" },
-  { value: "landscape", label: "Landscape" },
-  { value: "portrait", label: "Portrait" },
-  { value: "square", label: "Square" },
-];
-
-const swatches: readonly Swatch<PhotoColor>[] = [
-  { value: "red", color: "#e5484d" },
-  { value: "orange", color: "#f5873a" },
-  { value: "yellow", color: "#f5c842" },
-  { value: "green", color: "#3ea66b" },
-  { value: "turquoise", color: "#2bb5b0" },
-  { value: "blue", color: "#3b7dd8" },
-  { value: "violet", color: "#7c5bd6" },
-  { value: "pink", color: "#e86aa3" },
-  { value: "brown", color: "#8b5a3c" },
-  { value: "black", color: "#1f2328" },
-  { value: "gray", color: "#9aa1ab" },
-  { value: "white", color: "#ffffff" },
 ];
 
 function samplePhoto(id: number, width: number, height: number, avgColor: string, name: string): Photo {
