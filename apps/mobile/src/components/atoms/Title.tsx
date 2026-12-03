@@ -1,5 +1,6 @@
+import type { ComponentProps } from "react";
 import type { TypographyVariant } from "../../theme";
-import { TypographyText, type TypographyTextProps } from "./Text";
+import { BaseText } from "../core/BaseText";
 
 export type TitleSize = "large" | "medium" | "small";
 
@@ -9,10 +10,10 @@ const titleTokens = {
   small: "heading",
 } as const satisfies Record<TitleSize, TypographyVariant>;
 
-interface Props extends TypographyTextProps {
+interface Props extends Omit<ComponentProps<typeof BaseText>, "token"> {
   size?: TitleSize;
 }
 
 export function Title({ size = "small", ...props }: Props) {
-  return <TypographyText {...props} token={titleTokens[size]} />;
+  return <BaseText {...props} token={titleTokens[size]} />;
 }

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { icons } from "../../assets/icons";
 import { spacing, useTheme } from "../../theme";
 import { Icon } from "../atoms/Icon";
-import { Pressable } from "../atoms/Pressable";
+import { Pressable } from "../core/Pressable";
 import { Text } from "../atoms/Text";
 
 interface Props {

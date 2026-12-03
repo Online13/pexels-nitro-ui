@@ -1,5 +1,5 @@
 import { radius, sizes, spacing, useTheme } from "../../theme";
-import { Pressable } from "./Pressable";
+import { Pressable } from "../core/Pressable";
 import { Text } from "./Text";
 
 interface Props {

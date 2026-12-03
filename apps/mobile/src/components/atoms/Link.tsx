@@ -1,5 +1,5 @@
 import { Linking } from "nitro-ui-core";
-import { Pressable } from "./Pressable";
+import { Pressable } from "../core/Pressable";
 import { Text, type TextVariant } from "./Text";
 
 interface Props {

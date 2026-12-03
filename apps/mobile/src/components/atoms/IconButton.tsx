@@ -2,7 +2,7 @@ import type { ColorValue } from "nitro-ui-renderer";
 import type { IconSource } from "../../assets/icons";
 import { sizes } from "../../theme";
 import { Icon } from "./Icon";
-import { Pressable } from "./Pressable";
+import { Pressable } from "../core/Pressable";
 
 interface Props {
   icon: IconSource;

@@ -1,6 +1,6 @@
 import { View } from "nitro-ui-renderer";
 import { radius, sizes, useTheme } from "../../theme";
-import { Pressable } from "./Pressable";
+import { Pressable } from "../core/Pressable";
 
 interface Props {
   color: string;

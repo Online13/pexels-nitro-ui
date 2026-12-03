@@ -3,7 +3,7 @@ import { AnimationCurve, Image, View, type ViewRef } from "nitro-ui-renderer";
 import { ImageLoader } from "nitro-ui-renderer/hybrids";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, radius } from "../../theme";
-import { Pressable } from "../atoms/Pressable";
+import { Pressable } from "../core/Pressable";
 
 interface Props {
   photo: Photo;

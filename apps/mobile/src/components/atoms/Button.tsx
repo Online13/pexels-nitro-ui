@@ -2,7 +2,7 @@ import type { ViewProps } from "nitro-ui-renderer";
 import type { IconSource } from "../../assets/icons";
 import { radius, sizes, spacing, useTheme } from "../../theme";
 import { Icon } from "./Icon";
-import { Pressable } from "./Pressable";
+import { Pressable } from "../core/Pressable";
 import { Text } from "./Text";
 
 interface Props {

@@ -2,7 +2,7 @@ import { AnimationCurve, View, type ViewRef } from "nitro-ui-renderer";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { motion, radius, sizes, spacing, useTheme } from "../../theme";
 import { HorizontalList } from "../atoms/HorizontalList";
-import { Pressable } from "../atoms/Pressable";
+import { Pressable } from "../core/Pressable";
 import { Text } from "../atoms/Text";
 
 export type TabOption<T extends string> = { value: T; label: string };
