@@ -6,7 +6,7 @@ import { Text } from "../components/atoms/Text";
 import { Title } from "../components/atoms/Title";
 import { ChipGroup, type ChipOption } from "../components/molecules/ChipGroup";
 import { ListRow } from "../components/molecules/ListRow";
-import { ScreenHeader } from "../components/molecules/ScreenHeader";
+import { AppBar, AppBarBackButton, AppBarTitle } from "../components/molecules/AppBar";
 import { SectionLabel } from "../components/molecules/SectionLabel";
 import { ListGroup } from "../components/organisms/ListGroup";
 import { Scaffold } from "../components/templates/Scaffold";
@@ -63,9 +63,14 @@ const project: readonly LinkRow[] = [
 export function AboutScreen() {
   return (
     <Scaffold layout={{ paddingBottom: 0 }}>
+      <AppBar>
+        <AppBarBackButton />
+        <AppBarTitle>About</AppBarTitle>
+      </AppBar>
       <ScrollView layout={{ flex: 1 }}>
-        <ScrollViewContent layout={{ paddingBottom: spacing.xxl, gap: spacing.xl }}>
-          <ScreenHeader title="About" />
+        <ScrollViewContent
+          layout={{ paddingTop: spacing.md, paddingBottom: spacing.xxl, gap: spacing.xl }}
+        >
           <View layout={{ paddingHorizontal: spacing.screen, gap: spacing.xl }}>
             <Card layout={{ gap: spacing.sm }}>
               <Title size="medium">nitro pexel</Title>

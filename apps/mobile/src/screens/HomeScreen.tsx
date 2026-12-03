@@ -4,7 +4,6 @@ import { View } from "nitro-ui-renderer";
 import { useState } from "react";
 import { Link } from "../components/atoms/Link";
 import { Text } from "../components/atoms/Text";
-import { ScreenHeader } from "../components/molecules/ScreenHeader";
 import { MasonryGrid } from "../components/organisms/MasonryGrid";
 import { Tabs, type TabOption } from "../components/organisms/Tabs";
 import { Scaffold } from "../components/templates/Scaffold";
@@ -12,6 +11,13 @@ import { usePhotoFeed, type FetchPhotoPage } from "../hooks/usePhotoFeed";
 import type { Routes } from "../routes";
 import { photosApi } from "../services/api";
 import { spacing } from "../theme";
+import {
+  AppBar,
+  AppBarAction,
+  AppBarTitle,
+} from "../components/molecules/AppBar";
+import { IconButton } from "../components/atoms/IconButton";
+import { icons } from "../assets/icons";
 
 type Category = "curated" | "nature" | "architecture" | "people";
 
@@ -40,13 +46,33 @@ export function HomeScreen() {
   const navigation = useNavigation<StackNavigationProp<Routes>>();
   const [category, setCategory] = useState<Category>("curated");
   const feed = usePhotoFeed(fetchers[category]);
-  const openPhoto = (photo: Photo) => navigation.navigate("Detail", { id: String(photo.id) });
+  const openPhoto = (photo: Photo) =>
+    navigation.navigate("Detail", { id: String(photo.id) });
 
   return (
     <Scaffold layout={{ paddingBottom: 0 }}>
-      <ScreenHeader title="nitro pexel" trailing={<PexelsCredit />} />
-      <View layout={{ paddingHorizontal: spacing.screen, paddingTop: spacing.md }}>
-        <Tabs options={categories} value={category} onChange={setCategory} inset={0} />
+      <AppBar>
+        <IconButton
+          icon={icons.search}
+          onPress={() => navigation.navigate("Search")}
+        />
+        <AppBarTitle centered>nitro pexel</AppBarTitle>
+        <AppBarAction>
+          <IconButton
+            icon={icons.info}
+            onPress={() => navigation.navigate("About")}
+          />
+        </AppBarAction>
+      </AppBar>
+      <View
+        layout={{ paddingHorizontal: spacing.screen, paddingTop: spacing.md }}
+      >
+        <Tabs
+          options={categories}
+          value={category}
+          onChange={setCategory}
+          inset={0}
+        />
       </View>
       <View layout={{ flex: 1, paddingTop: spacing.md }}>
         <MasonryGrid key={category} feed={feed} onPressPhoto={openPhoto} />
