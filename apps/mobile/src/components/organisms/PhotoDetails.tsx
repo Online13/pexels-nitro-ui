@@ -27,7 +27,13 @@ interface Props {
   onDownload: () => void;
 }
 
-export function PhotoDetails({ photo, width, downloadStatus, downloadError, onDownload }: Props) {
+export function PhotoDetails({
+  photo,
+  width,
+  downloadStatus,
+  downloadError,
+  onDownload,
+}: Props) {
   return (
     <View layout={{ paddingBottom: spacing.md }}>
       <PhotoTile photo={photo} width={width} source="large2x" rounded={false} />
@@ -38,7 +44,13 @@ export function PhotoDetails({ photo, width, downloadStatus, downloadError, onDo
           paddingTop: spacing.lg,
         }}
       >
-        <View layout={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+        <View
+          layout={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: spacing.md,
+          }}
+        >
           <Avatar name={photo.photographer.name} />
           <View layout={{ flex: 1, gap: 2 }}>
             <Text variant="strong" numberOfLines={1}>
@@ -55,7 +67,13 @@ export function PhotoDetails({ photo, width, downloadStatus, downloadError, onDo
 
         {photo.alt ? <Text>{photo.alt}</Text> : null}
 
-        <View layout={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+        <View
+          layout={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: spacing.sm,
+          }}
+        >
           <Text variant="secondary">{`${photo.width} × ${photo.height}`}</Text>
           <Text variant="secondary">·</Text>
           <ColorDot color={photo.avgColor} />
