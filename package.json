@@ -1,0 +1,10 @@
+{
+  "name": "nitro-ui-pexel",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*", "apps/mobile/Modules/*"],
+  "scripts": {
+    "api": "cd apps/api && bun run",
+    "mobile": "cd apps/mobile && bun run",
+    "typecheck": "bun --filter '*' typecheck"
+  }
+}
