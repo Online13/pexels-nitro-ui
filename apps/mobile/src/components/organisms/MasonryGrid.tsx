@@ -103,17 +103,19 @@ export function MasonryGrid({
     if (hasHeader) {
       rows.push({ key: "header", type: "header", data: header });
     }
-    if (hasHeader && placeholder) {
-      rows.push({
-        key: "status",
-        type: "status",
-        data: {
-          status: columnWidth <= 0 ? "loading" : feed.status,
-          error: feed.error,
-          emptyMessage,
-        },
-        height: statusHeight,
-      });
+    if (placeholder) {
+      if (hasHeader) {
+        rows.push({
+          key: "status",
+          type: "status",
+          data: {
+            status: columnWidth <= 0 ? "loading" : feed.status,
+            error: feed.error,
+            emptyMessage,
+          },
+          height: statusHeight,
+        });
+      }
     } else {
       for (const block of blocks) {
         rows.push({
