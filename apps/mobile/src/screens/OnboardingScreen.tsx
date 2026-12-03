@@ -16,32 +16,38 @@ import { fanPhotos, mosaicPhotos } from "../constants/samplePhotos";
 import { useRootWidth } from "../hooks/useRootWidth";
 import type { Routes } from "../routes";
 import { completeOnboarding } from "../services/storage/onboarding-storage";
-import { motion, spacing } from "../theme";
+import { motion, spacing, typography } from "../theme";
 
 type StepId = "nitro" | "pexels" | "result";
 
+type HeadingPart = string | "nitroLogo" | "pexelsLogo";
+
 interface Step {
   id: StepId;
+  heading: readonly HeadingPart[];
   body: string;
 }
 
 const steps: readonly Step[] = [
   {
     id: "nitro",
-    body: "Truly native iOS and Android apps, written in React. We wanted to see what it can really do, so we built a real app with it.",
+    heading: ["nitroLogo", "just landed"],
+    body: "Truly native iOS and Android apps, written in React. We had to see what it can really do.",
   },
   {
     id: "pexels",
-    body: "Every photo comes from the Pexels API, a super API with millions of free images shared by creators around the world.",
+    heading: ["So we tried it on", "pexelsLogo"],
+    body: "A real app on top of the Pexels API, a super API with millions of free photos shared by creators around the world.",
   },
   {
     id: "result",
+    heading: ["Here is nitro pexel"],
     body: "Browse curated photos, search with filters and open any shot in full detail. All native, all React.",
   },
 ];
 
 const lastStep = steps.length - 1;
-const headingHeight = 56;
+const titleLineHeight = typography.largeTitle.lineHeight;
 
 export function OnboardingScreen() {
   const navigation = useNavigation<StackNavigationProp<Routes>>();
@@ -76,11 +82,12 @@ export function OnboardingScreen() {
           fromY={spacing.lg}
           layout={{ paddingHorizontal: spacing.xl, paddingTop: spacing.xl, gap: spacing.md }}
         >
-          <StepHeading id={step.id} />
+          <StepHeading parts={step.heading} />
           <Text color="secondary">{step.body}</Text>
         </Reveal>
       </View>
       <View
+        key={`actions:${step.id}`}
         layout={{
           flexDirection: "row",
           gap: spacing.md,
@@ -106,14 +113,42 @@ export function OnboardingScreen() {
   );
 }
 
-function StepHeading({ id }: { id: StepId }) {
-  if (id === "nitro") {
-    return <NitroUILogo height={headingHeight} />;
+function StepHeading({ parts }: { parts: readonly HeadingPart[] }) {
+  const words = parts.flatMap((part) =>
+    part === "nitroLogo" || part === "pexelsLogo" ? [part] : part.split(" "),
+  );
+  return (
+    <View
+      layout={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        alignItems: "flex-end",
+        columnGap: spacing.sm + 2,
+      }}
+    >
+      {words.map((word, index) => (
+        <HeadingWord key={`${word}:${index}`} word={word} />
+      ))}
+    </View>
+  );
+}
+
+function HeadingWord({ word }: { word: string }) {
+  if (word === "nitroLogo") {
+    return (
+      <View layout={{ marginBottom: -2 }}>
+        <NitroUILogo height={titleLineHeight * 1.25} />
+      </View>
+    );
   }
-  if (id === "pexels") {
-    return <PexelsLogo height={headingHeight} />;
+  if (word === "pexelsLogo") {
+    return (
+      <View layout={{ marginBottom: -3 }}>
+        <PexelsLogo height={titleLineHeight * 1.2} />
+      </View>
+    );
   }
-  return <Title size="large">Here is nitro pexel</Title>;
+  return <Title size="large">{word}</Title>;
 }
 
 function StepIllustration({ id, width }: { id: StepId; width: number }) {
