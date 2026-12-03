@@ -1,21 +1,70 @@
 import type { Photo } from "@nitro-ui-pexel/shared";
 import { useNavigation, type StackNavigationProp } from "nitro-ui-navigation";
+import { View } from "nitro-ui-renderer";
+import { useState } from "react";
+import { Link } from "../components/atoms/Link";
+import { Text } from "../components/atoms/Text";
+import { ScreenHeader } from "../components/molecules/ScreenHeader";
 import { MasonryGrid } from "../components/organisms/MasonryGrid";
+import { Tabs, type TabOption } from "../components/organisms/Tabs";
 import { Scaffold } from "../components/templates/Scaffold";
-import { usePhotoFeed } from "../hooks/usePhotoFeed";
+import { usePhotoFeed, type FetchPhotoPage } from "../hooks/usePhotoFeed";
 import type { Routes } from "../routes";
 import { photosApi } from "../services/api";
+import { spacing } from "../theme";
 
-const fetchCurated = (page: number) => photosApi.getCurated({ page, perPage: 30 });
+type Category = "curated" | "nature" | "architecture" | "people";
+
+const perPage = 30;
+
+const categories: readonly TabOption<Category>[] = [
+  { value: "curated", label: "Curated" },
+  { value: "nature", label: "Nature" },
+  { value: "architecture", label: "Architecture" },
+  { value: "people", label: "People" },
+];
+
+const searchCategory =
+  (query: string): FetchPhotoPage =>
+  (page) =>
+    photosApi.searchPhotos({ query, page, perPage });
+
+const fetchers: Record<Category, FetchPhotoPage> = {
+  curated: (page) => photosApi.getCurated({ page, perPage }),
+  nature: searchCategory("nature"),
+  architecture: searchCategory("architecture"),
+  people: searchCategory("people"),
+};
 
 export function HomeScreen() {
   const navigation = useNavigation<StackNavigationProp<Routes>>();
-  const feed = usePhotoFeed(fetchCurated);
+  const [category, setCategory] = useState<Category>("curated");
+  const feed = usePhotoFeed(fetchers[category]);
   const openPhoto = (photo: Photo) => navigation.navigate("Detail", { id: String(photo.id) });
 
   return (
     <Scaffold layout={{ paddingBottom: 0 }}>
-      <MasonryGrid feed={feed} onPressPhoto={openPhoto} />
+      <ScreenHeader title="nitro pexel" trailing={<PexelsCredit />} />
+      <View layout={{ paddingHorizontal: spacing.screen, paddingTop: spacing.md }}>
+        <Tabs options={categories} value={category} onChange={setCategory} inset={0} />
+      </View>
+      <View layout={{ flex: 1, paddingTop: spacing.md }}>
+        <MasonryGrid key={category} feed={feed} onPressPhoto={openPhoto} />
+      </View>
     </Scaffold>
+  );
+}
+
+function PexelsCredit() {
+  return (
+    <View layout={{ alignItems: "flex-end" }}>
+      <Text variant="secondary">Photos provided</Text>
+      <View layout={{ flexDirection: "row", alignItems: "baseline" }}>
+        <Text variant="secondary">by </Text>
+        <Link url="https://www.pexels.com" variant="secondary">
+          Pexels
+        </Link>
+      </View>
+    </View>
   );
 }
