@@ -10,7 +10,13 @@
 	"observability": {
 		"enabled": true
 	},
-	"upload_source_maps": true
+	"upload_source_maps": true,
+	/**
+	 * Secrets: local values in .dev.vars, production values via `wrangler secret put <NAME>`.
+	 */
+	"secrets": {
+		"required": ["PEXELS_API_KEY"]
+	}
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
