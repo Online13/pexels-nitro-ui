@@ -4,8 +4,11 @@ import { SearchScreen } from "./screens/SearchScreen";
 import { AboutScreen } from "./screens/AboutScreen";
 import { DetailScreen } from "./screens/DetailScreen";
 import { DesignSystemScreen } from "./screens/DesignSystemScreen";
+import { OnboardingScreen } from "./screens/OnboardingScreen";
+import { isOnboardingCompleted } from "./services/storage/onboarding-storage";
 
 export type Routes = {
+  Onboarding: undefined;
   Home: undefined;
   Search: undefined;
   About: undefined;
@@ -19,9 +22,10 @@ export function Root() {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="Home"
+        initialRouteName={__DEV__ || !isOnboardingCompleted() ? "Onboarding" : "Home"}
         screenOptions={{ headerShown: false }}
       >
+        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
         <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="Detail" component={DetailScreen} />
         <Stack.Screen name="Search" component={SearchScreen} />

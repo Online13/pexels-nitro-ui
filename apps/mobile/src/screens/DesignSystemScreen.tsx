@@ -8,6 +8,7 @@ import { Card } from "../components/atoms/Card";
 import { ColorDot } from "../components/atoms/ColorDot";
 import { IconButton } from "../components/atoms/IconButton";
 import { Link } from "../components/atoms/Link";
+import { PageIndicator } from "../components/atoms/PageIndicator";
 import { Text, type TextVariant } from "../components/atoms/Text";
 import { Title, type TitleSize } from "../components/atoms/Title";
 import { AppBar, AppBarAction, AppBarBackButton, AppBarTitle } from "../components/molecules/AppBar";
@@ -80,6 +81,7 @@ export function DesignSystemScreen() {
   const [color, setColor] = useState<PhotoColor | null>(null);
   const [query, setQuery] = useState("");
   const [state, setState] = useState<"empty" | "error">("empty");
+  const [page, setPage] = useState(0);
   const report = (action: string) => () => setLastAction(action);
   const colorLabel = swatches.find((swatch) => swatch.value === color)?.value ?? "Any";
 
@@ -155,6 +157,11 @@ export function DesignSystemScreen() {
                 layout={{ flex: 1 }}
               />
             </View>
+          </Section>
+
+          <Section title="PageIndicator">
+            <PageIndicator count={4} index={page} />
+            <Button title="Next page" variant="secondary" onPress={() => setPage((page + 1) % 4)} />
           </Section>
 
           <Section title="Card">

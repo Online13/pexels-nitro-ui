@@ -66,6 +66,7 @@ export const sizes = {
   avatar: 44,
   swatch: 28,
   colorDot: 14,
+  pageDot: 8,
   hairline: 1,
   underline: 2,
 } as const;
