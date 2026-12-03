@@ -20,7 +20,7 @@ export function ScreenHeader({ title, trailing }: Props) {
         paddingVertical: spacing.sm,
       }}
     >
-      <Title size="large" numberOfLines={1} layout={{ flexShrink: 1 }}>
+      <Title size="medium" numberOfLines={1} layout={{ flexShrink: 1 }}>
         {title}
       </Title>
       {trailing ? <View layout={{ alignItems: "flex-end", flexShrink: 1 }}>{trailing}</View> : null}
