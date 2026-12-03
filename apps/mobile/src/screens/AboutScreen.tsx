@@ -14,7 +14,7 @@ import {
   getThemePreference,
   setThemePreference,
   type ThemePreference,
-} from "../services/themePreference";
+} from "../services/storage/theme-storage";
 import { spacing } from "../theme";
 
 interface LinkRow {
