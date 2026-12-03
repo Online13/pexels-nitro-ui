@@ -1,6 +1,6 @@
 import type { ApiError, ApiErrorCode } from "@nitro-ui-pexel/shared";
 
-const STATUS_BY_CODE: Record<ApiErrorCode, number> = {
+export const STATUS_BY_CODE: Record<ApiErrorCode, number> = {
 	bad_request: 400,
 	not_found: 404,
 	method_not_allowed: 405,
