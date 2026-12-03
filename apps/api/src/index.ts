@@ -1,4 +1,5 @@
 import { withCache } from "./cache";
+import { getDocs, getOpenApiSpec } from "./docs";
 import { errorResponse, HttpError } from "./http";
 import { getCurated, getPhoto, getSimilarPhotos, searchPhotos } from "./photos";
 
@@ -9,7 +10,9 @@ type Handler = (request: Request, env: Env, params: RouteParams) => Promise<Resp
 type Route = { pattern: URLPattern; handler: Handler };
 
 /** GET routes, matched in order. */
-const routes: Route[] = [
+export const routes: Route[] = [
+	{ pattern: new URLPattern({ pathname: "/openapi.json" }), handler: getOpenApiSpec },
+	{ pattern: new URLPattern({ pathname: "/docs" }), handler: getDocs },
 	{ pattern: new URLPattern({ pathname: "/photos/curated" }), handler: getCurated },
 	{ pattern: new URLPattern({ pathname: "/photos/search" }), handler: searchPhotos },
 	// After the static /photos/* routes: `:id` would also match "curated" and "search".
