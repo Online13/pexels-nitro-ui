@@ -1,0 +1,215 @@
+import type { Photo } from "@nitro-ui-pexel/shared";
+import { createListDataSource, List, View, type ListRenderers } from "nitro-ui-renderer";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { FeedStatus, PhotoFeed } from "../../hooks/usePhotoFeed";
+import { useRootWidth } from "../../hooks/useRootWidth";
+import { spacing } from "../../theme";
+import { Button } from "../atoms/Button";
+import { Spinner } from "../atoms/Spinner";
+import { PhotoGridSkeleton } from "../molecules/PhotoGridSkeleton";
+import { PhotoTile } from "../molecules/PhotoTile";
+import { StateView } from "../molecules/StateView";
+
+const gap = spacing.md;
+const minBlockTiles = 4;
+const maxBlockTiles = 10;
+const balanceTolerance = 0.25;
+const footerHeight = 88;
+
+interface Tile {
+  photo: Photo;
+  height: number;
+}
+
+type Columns = [Tile[], Tile[]];
+
+interface Block {
+  columns: Columns;
+  columnWidth: number;
+  height: number;
+  signature: string;
+}
+
+interface Footer {
+  status: FeedStatus;
+  hasMore: boolean;
+  count: number;
+}
+
+type Rows = { block: Block; footer: Footer };
+
+interface Props {
+  feed: PhotoFeed;
+  onPressPhoto: (photo: Photo) => void;
+  emptyMessage?: string;
+}
+
+export function MasonryGrid({ feed, onPressPhoto, emptyMessage = "No photos found." }: Props) {
+  const width = useRootWidth();
+  const columnWidth = (width - spacing.screen * 2 - gap) / 2;
+  const handlers = useRef({ feed, onPressPhoto });
+  handlers.current = { feed, onPressPhoto };
+
+  const [dataSource] = useState(() =>
+    createListDataSource<Rows>({
+      isContentEqualByType: {
+        block: (previous, next) => previous.data.signature === next.data.signature,
+        footer: (previous, next) =>
+          previous.data.status === next.data.status &&
+          previous.data.hasMore === next.data.hasMore &&
+          previous.data.count === next.data.count,
+      },
+    }),
+  );
+
+  const blocks = useMemo(
+    () => (columnWidth > 0 ? layoutBlocks(feed.photos, columnWidth) : []),
+    [feed.photos, columnWidth],
+  );
+
+  useEffect(() => {
+    dataSource.replaceData([
+      ...blocks.map((block) => ({
+        key: String(block.columns[0][0].photo.id),
+        type: "block" as const,
+        data: block,
+        height: block.height + gap,
+      })),
+      {
+        key: "footer",
+        type: "footer" as const,
+        data: { status: feed.status, hasMore: feed.hasMore, count: feed.photos.length },
+        height: footerHeight,
+      },
+    ]);
+  }, [dataSource, blocks, feed.status, feed.hasMore, feed.photos.length]);
+
+  useEffect(() => () => dataSource.release(), [dataSource]);
+
+  const renderers = useMemo<ListRenderers<Rows>>(() => {
+    const press = (photo: Photo) => handlers.current.onPressPhoto(photo);
+    const loadMore = () => handlers.current.feed.loadMore();
+    const retry = () => handlers.current.feed.retry();
+    return {
+      block: ({ item }) => <BlockRow block={item.data} onPress={press} />,
+      footer: ({ item }) => <GridFooter footer={item.data} onEndReached={loadMore} onRetry={retry} />,
+    };
+  }, []);
+
+  if (feed.status === "loading" || columnWidth <= 0) {
+    return <PhotoGridSkeleton />;
+  }
+
+  if (feed.status === "error") {
+    return (
+      <StateView
+        state="error"
+        message={feed.error ?? "Something went wrong."}
+        onRetry={feed.retry}
+      />
+    );
+  }
+
+  if (feed.photos.length === 0) {
+    return <StateView state="empty" message={emptyMessage} />;
+  }
+
+  return (
+    <List
+      dataSource={dataSource}
+      renderers={renderers}
+      showsVerticalScrollIndicator={false}
+      contentPadding={{ left: spacing.screen, right: spacing.screen }}
+    />
+  );
+}
+
+function BlockRow({ block, onPress }: { block: Block; onPress: (photo: Photo) => void }) {
+  return (
+    <View layout={{ flexDirection: "row", gap, paddingBottom: gap }}>
+      {block.columns.map((tiles, column) => (
+        <View key={column} layout={{ width: block.columnWidth, gap }}>
+          {tiles.map((tile) => (
+            <PhotoTile
+              key={tile.photo.id}
+              photo={tile.photo}
+              width={block.columnWidth}
+              height={tile.height}
+              onPress={onPress}
+            />
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+interface FooterProps {
+  footer: Footer;
+  onEndReached: () => void;
+  onRetry: () => void;
+}
+
+function GridFooter({ footer, onEndReached, onRetry }: FooterProps) {
+  const { status, hasMore, count } = footer;
+
+  useEffect(() => {
+    if (status === "ready" && hasMore) onEndReached();
+  }, [status, hasMore, count, onEndReached]);
+
+  return (
+    <View layout={{ height: footerHeight, alignItems: "center", justifyContent: "center" }}>
+      {status === "loadingMore" ? <Spinner /> : null}
+      {status === "loadMoreError" ? <Button title="Retry" variant="secondary" onPress={onRetry} /> : null}
+    </View>
+  );
+}
+
+function layoutBlocks(photos: readonly Photo[], columnWidth: number): Block[] {
+  const blocks: Block[] = [];
+  let columns: Columns = [[], []];
+  let count = 0;
+
+  for (const photo of photos) {
+    const shortest = columnHeight(columns[0]) <= columnHeight(columns[1]) ? columns[0] : columns[1];
+    shortest.push({ photo, height: (columnWidth * photo.height) / photo.width });
+    count++;
+    const difference = Math.abs(columnHeight(columns[0]) - columnHeight(columns[1]));
+    const balanced = count >= minBlockTiles && difference <= columnWidth * balanceTolerance;
+    if (balanced || count >= maxBlockTiles) {
+      blocks.push(createBlock(balance(columns), columnWidth, true));
+      columns = [[], []];
+      count = 0;
+    }
+  }
+
+  if (count > 0) {
+    blocks.push(createBlock(columns, columnWidth, false));
+  }
+  return blocks;
+}
+
+function balance(columns: Columns): Columns {
+  const target = (columnHeight(columns[0]) + columnHeight(columns[1])) / 2;
+  const fit = (tiles: Tile[]) => {
+    const gaps = gap * (tiles.length - 1);
+    const scale = (target - gaps) / (columnHeight(tiles) - gaps);
+    return tiles.map((tile) => ({ photo: tile.photo, height: tile.height * scale }));
+  };
+  return [fit(columns[0]), fit(columns[1])];
+}
+
+function createBlock(columns: Columns, columnWidth: number, closed: boolean): Block {
+  const count = columns[0].length + columns[1].length;
+  return {
+    columns,
+    columnWidth,
+    height: Math.max(columnHeight(columns[0]), columnHeight(columns[1])),
+    signature: `${columnWidth}:${count}:${closed}`,
+  };
+}
+
+function columnHeight(tiles: readonly Tile[]): number {
+  if (tiles.length === 0) return 0;
+  return tiles.reduce((sum, tile) => sum + tile.height, 0) + gap * (tiles.length - 1);
+}
