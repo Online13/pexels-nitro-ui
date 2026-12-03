@@ -1,15 +1,14 @@
 import { Linking } from "nitro-ui-core";
-import type { TypographyVariant } from "../../theme";
 import { Pressable } from "./Pressable";
-import { Text } from "./Text";
+import { Text, type TextVariant } from "./Text";
 
-export type LinkProps = {
+interface Props {
   url: string;
   children: string;
-  variant?: TypographyVariant;
-};
+  variant?: TextVariant;
+}
 
-export function Link({ url, children, variant = "body" }: LinkProps) {
+export function Link({ url, children, variant = "body" }: Props) {
   return (
     <Pressable onPress={() => void Linking.openURL(url)} pressScale={1}>
       <Text variant={variant} weight="bold" color="accent">

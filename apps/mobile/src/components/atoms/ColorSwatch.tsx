@@ -2,17 +2,17 @@ import { View } from "nitro-ui-renderer";
 import { radius, sizes, useTheme } from "../../theme";
 import { Pressable } from "./Pressable";
 
-export type ColorSwatchProps = {
+interface Props {
   color: string;
   selected?: boolean;
   onPress?: () => void;
-};
+}
 
 const ringGap = 3;
 const ringWidth = 2;
 export const swatchOuterSize = sizes.swatch + (ringGap + ringWidth) * 2;
 
-export function ColorSwatch({ color, selected = false, onPress }: ColorSwatchProps) {
+export function ColorSwatch({ color, selected = false, onPress }: Props) {
   const theme = useTheme();
   const outer = swatchOuterSize;
   return (

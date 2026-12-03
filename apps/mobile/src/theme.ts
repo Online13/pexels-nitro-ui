@@ -75,4 +75,6 @@ export const motion = {
   pressScale: 0.95,
   fade: 0.2,
   slide: 0.25,
+  pulse: 0.8,
+  pulseOpacity: 0.5,
 } as const;

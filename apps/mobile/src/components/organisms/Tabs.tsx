@@ -7,13 +7,13 @@ import { Text } from "../atoms/Text";
 
 export type TabOption<T extends string> = { value: T; label: string };
 
-export type TabsProps<T extends string> = {
+interface TabsProps<T extends string> {
   options: readonly TabOption<T>[];
   value: T;
   onChange: (value: T) => void;
   accessory?: ReactNode;
   inset?: number;
-};
+}
 
 const height = sizes.hitTarget;
 const slideDistance = spacing.xxl;
@@ -70,12 +70,12 @@ export function Tabs<T extends string>({
   );
 }
 
-type TabProps = {
+interface TabProps {
   label: string;
   selected: boolean;
   direction: number;
   onPress: () => void;
-};
+}
 
 function Tab({ label, selected, direction, onPress }: TabProps) {
   const theme = useTheme();

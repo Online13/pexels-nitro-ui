@@ -2,12 +2,12 @@ import { View } from "nitro-ui-renderer";
 import { spacing } from "../../theme";
 import { Text } from "../atoms/Text";
 
-export type SectionLabelProps = {
+interface Props {
   label: string;
   value?: string;
-};
+}
 
-export function SectionLabel({ label, value }: SectionLabelProps) {
+export function SectionLabel({ label, value }: Props) {
   return (
     <View layout={{ flexDirection: "row", alignItems: "baseline", marginBottom: spacing.sm }}>
       <Text variant="secondary">{value === undefined ? label : `${label} · `}</Text>

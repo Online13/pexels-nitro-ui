@@ -3,14 +3,14 @@ import { useEffect, useState, type ReactNode } from "react";
 
 type Row<T> = { value: T; last: boolean };
 
-export type HorizontalListProps<T> = {
+interface Props<T> {
   items: readonly T[];
   keyOf: (item: T) => string;
   renderItem: (item: T, index: number) => ReactNode;
   height: number;
   gap?: number;
   contentPadding?: Partial<EdgeInsets>;
-};
+}
 
 export function HorizontalList<T>({
   items,
@@ -19,7 +19,7 @@ export function HorizontalList<T>({
   height,
   gap = 0,
   contentPadding,
-}: HorizontalListProps<T>) {
+}: Props<T>) {
   const [dataSource] = useState(() => createListDataSource<{ item: Row<T> }>());
 
   useEffect(() => {

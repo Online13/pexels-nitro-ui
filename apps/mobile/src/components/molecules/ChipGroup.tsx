@@ -4,13 +4,13 @@ import { Chip } from "../atoms/Chip";
 
 export type ChipOption<T extends string> = { value: T; label: string };
 
-export type ChipGroupProps<T extends string> = {
+interface Props<T extends string> {
   options: readonly ChipOption<T>[];
   value: T;
   onChange: (value: T) => void;
-};
+}
 
-export function ChipGroup<T extends string>({ options, value, onChange }: ChipGroupProps<T>) {
+export function ChipGroup<T extends string>({ options, value, onChange }: Props<T>) {
   return (
     <View layout={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
       {options.map((option) => (

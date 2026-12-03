@@ -4,14 +4,14 @@ import { sizes } from "../../theme";
 import { Icon } from "./Icon";
 import { Pressable } from "./Pressable";
 
-export type IconButtonProps = {
+interface Props {
   icon: IconSource;
   onPress: () => void;
   color?: ColorValue;
   disabled?: boolean;
-};
+}
 
-export function IconButton({ icon, onPress, color, disabled }: IconButtonProps) {
+export function IconButton({ icon, onPress, color, disabled }: Props) {
   return (
     <Pressable
       onPress={onPress}

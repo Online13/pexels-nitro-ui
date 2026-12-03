@@ -2,31 +2,28 @@ import type { Orientation, Photo, PhotoColor } from "@nitro-ui-pexel/shared";
 import { ScrollView, ScrollViewContent, View } from "nitro-ui-renderer";
 import { useState, type ReactNode } from "react";
 import { icons } from "../assets/icons";
-import {
-  Avatar,
-  Button,
-  Card,
-  ChipGroup,
-  ColorDot,
-  IconButton,
-  Link,
-  ListGroup,
-  ListRow,
-  PhotoTile,
-  Scaffold,
-  ScreenHeader,
-  SearchField,
-  SectionLabel,
-  StateView,
-  SwatchRow,
-  Tabs,
-  Text,
-  TopBar,
-  type ChipOption,
-  type Swatch,
-  type TabOption,
-} from "../components";
-import { radius, spacing, typography, useTheme, type TypographyVariant } from "../theme";
+import { Avatar } from "../components/atoms/Avatar";
+import { Button } from "../components/atoms/Button";
+import { Card } from "../components/atoms/Card";
+import { ColorDot } from "../components/atoms/ColorDot";
+import { IconButton } from "../components/atoms/IconButton";
+import { Link } from "../components/atoms/Link";
+import { Text, type TextVariant } from "../components/atoms/Text";
+import { Title, type TitleSize } from "../components/atoms/Title";
+import { AppBar, AppBarAction, AppBarBackButton, AppBarTitle } from "../components/molecules/AppBar";
+import { ChipGroup, type ChipOption } from "../components/molecules/ChipGroup";
+import { ListRow } from "../components/molecules/ListRow";
+import { PhotoGridSkeleton } from "../components/molecules/PhotoGridSkeleton";
+import { PhotoTile } from "../components/molecules/PhotoTile";
+import { ScreenHeader } from "../components/molecules/ScreenHeader";
+import { SearchField } from "../components/molecules/SearchField";
+import { SectionLabel } from "../components/molecules/SectionLabel";
+import { StateView } from "../components/molecules/StateView";
+import { SwatchRow, type Swatch } from "../components/molecules/SwatchRow";
+import { ListGroup } from "../components/organisms/ListGroup";
+import { Tabs, type TabOption } from "../components/organisms/Tabs";
+import { Scaffold } from "../components/templates/Scaffold";
+import { radius, spacing, useTheme } from "../theme";
 
 type Category = "curated" | "nature" | "architecture" | "people" | "travel" | "food";
 type OrientationFilter = Orientation | "all";
@@ -91,7 +88,8 @@ const photos = [
   samplePhoto(2014422, 3024, 4032, "#8C8C7C", "Joey Kyber"),
 ];
 
-const variants = Object.keys(typography) as TypographyVariant[];
+const titleSizes: readonly TitleSize[] = ["large", "medium", "small"];
+const textVariants: readonly TextVariant[] = ["body", "strong", "secondary", "caption"];
 
 export function DesignSystemScreen() {
   const theme = useTheme();
@@ -100,7 +98,7 @@ export function DesignSystemScreen() {
   const [orientation, setOrientation] = useState<OrientationFilter>("all");
   const [color, setColor] = useState<PhotoColor | null>(null);
   const [query, setQuery] = useState("");
-  const [state, setState] = useState<"loading" | "empty" | "error">("loading");
+  const [state, setState] = useState<"empty" | "error">("empty");
   const report = (action: string) => () => setLastAction(action);
   const colorLabel = swatches.find((swatch) => swatch.value === color)?.value ?? "Any";
 
@@ -124,25 +122,40 @@ export function DesignSystemScreen() {
           />
 
           <Section title="Last action">
-            <Text variant="bodyStrong" color="accent">
+            <Text variant="strong" color="accent">
               {lastAction}
             </Text>
           </Section>
 
           <Section title="Typography">
-            {variants.map((variant) => (
+            {titleSizes.map((size) => (
+              <Title key={size} size={size}>
+                {`Title ${size}`}
+              </Title>
+            ))}
+            {textVariants.map((variant) => (
               <Text key={variant} variant={variant}>
-                {variant}
+                {`Text ${variant}`}
               </Text>
             ))}
             <Text color="accent">accent</Text>
           </Section>
 
-          <Section title="TopBar + IconButton" bleed>
-            <TopBar
-              leading={<IconButton icon={icons.back} onPress={report("Back")} />}
-              trailing={<IconButton icon={icons.share} onPress={report("Share")} />}
-            />
+          <Section title="AppBar + IconButton" bleed>
+            <AppBar>
+              <AppBarBackButton onPress={report("Back")} />
+              <AppBarAction>
+                <IconButton icon={icons.share} onPress={report("Share")} />
+              </AppBarAction>
+            </AppBar>
+            <AppBar>
+              <AppBarBackButton onPress={report("Back")} />
+              <AppBarTitle>Title</AppBarTitle>
+              <AppBarAction>
+                <IconButton icon={icons.download} onPress={report("Download")} />
+                <IconButton icon={icons.share} onPress={report("Share")} />
+              </AppBarAction>
+            </AppBar>
           </Section>
 
           <Section title="Buttons">
@@ -174,7 +187,7 @@ export function DesignSystemScreen() {
 
           <Section title="Card">
             <Card layout={{ gap: spacing.sm }}>
-              <Text variant="title">nitro pexel</Text>
+              <Title size="medium">nitro pexel</Title>
               <Text>
                 A test app for Nitro UI, built to see what it can do today. Browse curated photos,
                 search with filters and open any photo in full detail.
@@ -237,7 +250,7 @@ export function DesignSystemScreen() {
             <View layout={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
               <Avatar name="Lina Moreau" />
               <View layout={{ gap: 2 }}>
-                <Text variant="bodyStrong">Lina Moreau</Text>
+                <Text variant="strong">Lina Moreau</Text>
                 <View layout={{ flexDirection: "row", alignItems: "baseline" }}>
                   <Text variant="secondary">Photographer on </Text>
                   <Link url="https://www.pexels.com" variant="secondary">
@@ -262,10 +275,15 @@ export function DesignSystemScreen() {
             </View>
           </Section>
 
+          <Section title="PhotoGridSkeleton" bleed>
+            <View layout={{ height: 320 }}>
+              <PhotoGridSkeleton />
+            </View>
+          </Section>
+
           <Section title="StateView">
             <ChipGroup
               options={[
-                { value: "loading", label: "Loading" },
                 { value: "empty", label: "Empty" },
                 { value: "error", label: "Error" },
               ]}
@@ -276,7 +294,6 @@ export function DesignSystemScreen() {
               style={{ borderColor: theme.border, cornerRadius: radius.md }}
               layout={{ height: 180, borderWidth: 1 }}
             >
-              {state === "loading" ? <StateView state="loading" /> : null}
               {state === "empty" ? <StateView state="empty" message="No photos found." /> : null}
               {state === "error" ? (
                 <StateView state="error" message="Something went wrong." onRetry={report("Retry")} />
@@ -292,9 +309,7 @@ export function DesignSystemScreen() {
 function Section({ title, bleed = false, children }: { title: string; bleed?: boolean; children: ReactNode }) {
   return (
     <View layout={{ gap: spacing.md, paddingHorizontal: bleed ? 0 : spacing.screen }}>
-      <Text variant="heading" layout={{ paddingHorizontal: bleed ? spacing.screen : 0 }}>
-        {title}
-      </Text>
+      <Title layout={{ paddingHorizontal: bleed ? spacing.screen : 0 }}>{title}</Title>
       {children}
     </View>
   );

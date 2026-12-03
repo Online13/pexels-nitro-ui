@@ -1,14 +1,14 @@
 import { View } from "nitro-ui-renderer";
 import type { ReactNode } from "react";
 import { spacing } from "../../theme";
-import { Text } from "../atoms/Text";
+import { Title } from "../atoms/Title";
 
-export type ScreenHeaderProps = {
+interface Props {
   title: string;
   trailing?: ReactNode;
-};
+}
 
-export function ScreenHeader({ title, trailing }: ScreenHeaderProps) {
+export function ScreenHeader({ title, trailing }: Props) {
   return (
     <View
       layout={{
@@ -20,9 +20,9 @@ export function ScreenHeader({ title, trailing }: ScreenHeaderProps) {
         paddingVertical: spacing.sm,
       }}
     >
-      <Text variant="largeTitle" numberOfLines={1} layout={{ flexShrink: 1 }}>
+      <Title size="large" numberOfLines={1} layout={{ flexShrink: 1 }}>
         {title}
-      </Text>
+      </Title>
       {trailing ? <View layout={{ alignItems: "flex-end", flexShrink: 1 }}>{trailing}</View> : null}
     </View>
   );

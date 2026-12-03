@@ -2,7 +2,11 @@ import { View } from "nitro-ui-renderer";
 import { sizes, spacing, useTheme } from "../../theme";
 import { Text } from "./Text";
 
-export function ColorDot({ color }: { color: string }) {
+interface Props {
+  color: string;
+}
+
+export function ColorDot({ color }: Props) {
   const theme = useTheme();
   return (
     <View layout={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>

@@ -5,14 +5,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, radius } from "../../theme";
 import { Pressable } from "../atoms/Pressable";
 
-export type PhotoTileProps = {
+interface Props {
   photo: Photo;
   width: number;
   onPress?: (photo: Photo) => void;
   source?: keyof Photo["src"];
-};
+}
 
-export function PhotoTile({ photo, width, onPress, source = "medium" }: PhotoTileProps) {
+export function PhotoTile({ photo, width, onPress, source = "medium" }: Props) {
   const [loaded, setLoaded] = useState(false);
   const image = useRef<ViewRef>(null);
   const url = photo.src[source];

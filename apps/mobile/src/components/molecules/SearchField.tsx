@@ -5,13 +5,13 @@ import { radius, sizes, spacing, typography, useTheme } from "../../theme";
 import { Icon } from "../atoms/Icon";
 import { IconButton } from "../atoms/IconButton";
 
-export type SearchFieldProps = {
+interface Props {
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
-};
+}
 
-export function SearchField({ value, onChangeText, placeholder = "Search photos" }: SearchFieldProps) {
+export function SearchField({ value, onChangeText, placeholder = "Search photos" }: Props) {
   const theme = useTheme();
   const input = useRef<TextInputRef>(null);
 

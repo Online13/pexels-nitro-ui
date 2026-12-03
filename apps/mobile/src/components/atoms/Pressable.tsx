@@ -8,12 +8,12 @@ import {
 import { useEffect, useMemo, useRef } from "react";
 import { motion } from "../../theme";
 
-export type PressableProps = ViewProps & {
+interface Props extends ViewProps {
   onPress?: () => void;
   onPressedChange?: (pressed: boolean) => void;
   disabled?: boolean;
   pressScale?: number;
-};
+}
 
 export function Pressable({
   onPress,
@@ -21,7 +21,7 @@ export function Pressable({
   disabled = false,
   pressScale = motion.pressScale,
   ...props
-}: PressableProps) {
+}: Props) {
   const handlers = useRef({ onPress, onPressedChange, pressScale });
   handlers.current = { onPress, onPressedChange, pressScale };
 

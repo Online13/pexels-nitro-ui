@@ -4,12 +4,12 @@ import { HorizontalList } from "../atoms/HorizontalList";
 
 export type Swatch<T extends string> = { value: T; color: string };
 
-export type SwatchRowProps<T extends string> = {
+interface Props<T extends string> {
   swatches: readonly Swatch<T>[];
   value: T | null;
   onChange: (value: T | null) => void;
   inset?: number;
-};
+}
 
 const keyOf = (swatch: Swatch<string>) => swatch.value;
 
@@ -18,7 +18,7 @@ export function SwatchRow<T extends string>({
   value,
   onChange,
   inset = spacing.screen,
-}: SwatchRowProps<T>) {
+}: Props<T>) {
   return (
     <HorizontalList
       items={swatches}

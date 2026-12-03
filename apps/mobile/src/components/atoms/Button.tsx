@@ -5,14 +5,14 @@ import { Icon } from "./Icon";
 import { Pressable } from "./Pressable";
 import { Text } from "./Text";
 
-export type ButtonProps = {
+interface Props {
   title: string;
   onPress: () => void;
   variant?: "primary" | "secondary";
   icon?: IconSource;
   disabled?: boolean;
   layout?: ViewProps["layout"];
-};
+}
 
 export function Button({
   title,
@@ -21,7 +21,7 @@ export function Button({
   icon,
   disabled = false,
   layout,
-}: ButtonProps) {
+}: Props) {
   const theme = useTheme();
   const primary = variant === "primary";
   const labelColor = primary ? theme.onAccent : theme.text;
@@ -49,7 +49,7 @@ export function Button({
       }}
     >
       {icon ? <Icon source={icon} size={20} color={labelColor} /> : null}
-      <Text variant="bodyStrong" weight="semibold" color={primary ? "onAccent" : "primary"}>
+      <Text variant="strong" weight="semibold" color={primary ? "onAccent" : "primary"}>
         {title}
       </Text>
     </Pressable>

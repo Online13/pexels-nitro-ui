@@ -2,7 +2,11 @@ import { View } from "nitro-ui-renderer";
 import { Children, Fragment, type ReactNode } from "react";
 import { radius, sizes, useTheme } from "../../theme";
 
-export function ListGroup({ children }: { children: ReactNode }) {
+interface Props {
+  children: ReactNode;
+}
+
+export function ListGroup({ children }: Props) {
   const theme = useTheme();
   const rows = Children.toArray(children);
   return (

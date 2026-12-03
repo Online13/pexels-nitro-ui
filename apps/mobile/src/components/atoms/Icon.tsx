@@ -4,13 +4,13 @@ import { useMemo } from "react";
 import type { IconSource } from "../../assets/icons";
 import { sizes, useTheme } from "../../theme";
 
-export type IconProps = {
+interface Props {
   source: IconSource;
   size?: number;
   color?: ColorValue;
-};
+}
 
-export function Icon({ source, size = sizes.icon, color }: IconProps) {
+export function Icon({ source, size = sizes.icon, color }: Props) {
   const theme = useTheme();
   const image = useMemo(
     () => ("sfSymbol" in source ? ImageFactory.loadFromSymbol(source.sfSymbol) : source),

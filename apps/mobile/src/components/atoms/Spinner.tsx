@@ -7,7 +7,11 @@ import { Icon } from "./Icon";
 const step = 90;
 const stepDuration = 0.2;
 
-export function Spinner({ size = sizes.icon }: { size?: number }) {
+interface Props {
+  size?: number;
+}
+
+export function Spinner({ size = sizes.icon }: Props) {
   const theme = useTheme();
   const ref = useRef<ViewRef>(null);
 

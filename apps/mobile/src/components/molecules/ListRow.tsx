@@ -6,13 +6,13 @@ import { Icon } from "../atoms/Icon";
 import { Pressable } from "../atoms/Pressable";
 import { Text } from "../atoms/Text";
 
-export type ListRowProps = {
+interface Props {
   title: string;
   subtitle?: string;
   onPress?: () => void;
-};
+}
 
-export function ListRow({ title, subtitle, onPress }: ListRowProps) {
+export function ListRow({ title, subtitle, onPress }: Props) {
   const theme = useTheme();
   const [pressed, setPressed] = useState(false);
   return (
@@ -31,7 +31,7 @@ export function ListRow({ title, subtitle, onPress }: ListRowProps) {
       }}
     >
       <View layout={{ flex: 1, gap: 2 }}>
-        <Text variant="bodyStrong">{title}</Text>
+        <Text variant="strong">{title}</Text>
         {subtitle ? <Text variant="secondary">{subtitle}</Text> : null}
       </View>
       {onPress ? <Icon source={icons.chevron} size={20} color={theme.textSecondary} /> : null}

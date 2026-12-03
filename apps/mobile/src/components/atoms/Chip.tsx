@@ -2,13 +2,13 @@ import { radius, sizes, spacing, useTheme } from "../../theme";
 import { Pressable } from "./Pressable";
 import { Text } from "./Text";
 
-export type ChipProps = {
+interface Props {
   label: string;
   selected?: boolean;
   onPress?: () => void;
-};
+}
 
-export function Chip({ label, selected = false, onPress }: ChipProps) {
+export function Chip({ label, selected = false, onPress }: Props) {
   const theme = useTheme();
   return (
     <Pressable
@@ -27,7 +27,7 @@ export function Chip({ label, selected = false, onPress }: ChipProps) {
         justifyContent: "center",
       }}
     >
-      <Text variant="bodyStrong" color={selected ? "inverse" : "primary"}>
+      <Text variant="strong" color={selected ? "inverse" : "primary"}>
         {label}
       </Text>
     </Pressable>
