@@ -1,7 +1,8 @@
 internal import NitroModules
+internal import UIKit
 
 final class HybridStatusBar: HybridStatusBarSpec {
-  func getMessage() throws -> String {
-    return "Hello from StatusBar"
+  func setStyle(style: StatusBarStyle) throws {
+    UIApplication.shared.setStatusBarStyle(style == .dark ? .darkContent : .lightContent, animated: true)
   }
 }

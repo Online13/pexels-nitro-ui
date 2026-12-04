@@ -21,6 +21,8 @@ function applyTopStyle() {
   statusBar.setStyle(top ? top.style : themeStyle(Appearance.getColorScheme()));
 }
 
+Appearance.addOnColorSchemeChangedListener(applyTopStyle);
+
 interface Props {
   style?: StatusBarStyle;
 }
