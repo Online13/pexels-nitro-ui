@@ -7,6 +7,7 @@ import { spacing } from "../../theme";
 import { Avatar } from "../atoms/Avatar";
 import { Button } from "../atoms/Button";
 import { ColorDot } from "../atoms/ColorDot";
+import { IconButton } from "../atoms/IconButton";
 import { Link } from "../atoms/Link";
 import { Text } from "../atoms/Text";
 import { Title } from "../atoms/Title";
@@ -25,6 +26,7 @@ interface Props {
   downloadStatus: DownloadStatus;
   downloadError: string | null;
   onDownload: () => void;
+  onShare: () => void;
 }
 
 export function PhotoDetails({
@@ -33,6 +35,7 @@ export function PhotoDetails({
   downloadStatus,
   downloadError,
   onDownload,
+  onShare,
 }: Props) {
   return (
     <View layout={{ paddingBottom: spacing.md }}>
@@ -63,6 +66,7 @@ export function PhotoDetails({
               </Link>
             </View>
           </View>
+          <IconButton icon={icons.share} onPress={onShare} />
         </View>
 
         {photo.alt ? <Text>{photo.alt}</Text> : null}

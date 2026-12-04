@@ -22,6 +22,8 @@
       "version": "1.0.0",
       "dependencies": {
         "app-photoactions": "workspace:*",
+        "app-scrollobserver": "workspace:*",
+        "app-statusbar": "workspace:*",
         "nitro-mmkv": "0.3.0",
         "nitro-ui-cli": "0.3.0",
         "nitro-ui-core": "0.3.0",
@@ -38,6 +40,21 @@
     },
     "apps/mobile/Modules/PhotoActions": {
       "name": "app-photoactions",
+      "version": "0.0.0",
+      "dependencies": {
+        "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+      },
+    },
+    "apps/mobile/Modules/ScrollObserver": {
+      "name": "app-scrollobserver",
+      "version": "0.0.0",
+      "dependencies": {
+        "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+        "nitro-ui-renderer": "0.3.0",
+      },
+    },
+    "apps/mobile/Modules/StatusBar": {
+      "name": "app-statusbar",
       "version": "0.0.0",
       "dependencies": {
         "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
@@ -378,6 +395,10 @@
     "ansi-styles": ["ansi-styles@6.2.3", "", {}, "sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg=="],
 
     "app-photoactions": ["app-photoactions@workspace:apps/mobile/Modules/PhotoActions"],
+
+    "app-scrollobserver": ["app-scrollobserver@workspace:apps/mobile/Modules/ScrollObserver"],
+
+    "app-statusbar": ["app-statusbar@workspace:apps/mobile/Modules/StatusBar"],
 
     "assertion-error": ["assertion-error@2.0.1", "", {}, "sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA=="],
 

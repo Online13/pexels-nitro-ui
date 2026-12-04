@@ -1,0 +1,22 @@
+{
+  "environment": "bare",
+  "cxxNamespace": [
+    "app",
+    "scrollobserver"
+  ],
+  "apple": {
+    "moduleName": "ScrollObserver"
+  },
+  "android": {
+    "namespace": [
+      "app",
+      "scrollobserver"
+    ],
+    "cxxLibName": "ScrollObserver"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}
