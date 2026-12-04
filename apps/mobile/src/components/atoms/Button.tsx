@@ -24,13 +24,13 @@ export function Button({
 }: Props) {
   const theme = useTheme();
   const primary = variant === "primary";
-  const labelColor = primary ? theme.onAccent : theme.text;
+  const labelColor = primary ? theme.onPrimary : theme.text;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       style={{
-        background: primary ? theme.accent : undefined,
+        background: primary ? theme.primary : undefined,
         borderColor: primary ? undefined : theme.border,
         cornerRadius: radius.sm,
         cornerCurve: "continuous",
@@ -49,7 +49,7 @@ export function Button({
       }}
     >
       {icon ? <Icon source={icon} size={20} color={labelColor} /> : null}
-      <Text variant="strong" weight="semibold" color={primary ? "onAccent" : "primary"}>
+      <Text variant="strong" weight="semibold" color={primary ? "onPrimary" : "primary"}>
         {title}
       </Text>
     </Pressable>
