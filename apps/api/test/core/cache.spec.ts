@@ -1,15 +1,15 @@
 import { createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
 import { describe, expect, it, vi } from "vitest";
-import { cacheTtl, withCache } from "../src/cache";
+import { withCache } from "../../src/core/cache";
 
 /** Unique query value per call site, so tests never share cache entries. */
 function unique(): string {
 	return crypto.randomUUID();
 }
 
-async function cached(url: string, handler: () => Promise<Response>): Promise<Response> {
+async function cached(url: string, handler: () => Promise<Response>, ttl = 600): Promise<Response> {
 	const ctx = createExecutionContext();
-	const response = await withCache(new Request(url), ctx, handler);
+	const response = await withCache(new Request(url), ctx, ttl, handler);
 	await waitOnExecutionContext(ctx);
 	return response;
 }
@@ -17,20 +17,6 @@ async function cached(url: string, handler: () => Promise<Response>): Promise<Re
 function okHandler(body: unknown = { ok: true }) {
 	return vi.fn(async () => Response.json(body));
 }
-
-describe("cacheTtl", () => {
-	it.each([
-		["/photos/curated", 600],
-		["/photos/search", 600],
-		["/photos/2014422/similar", 3600],
-		["/photos/2014422", 86400],
-		["/photos", undefined],
-		["/nope", undefined],
-		["/photos/2014422/other", undefined],
-	])("%s → %s", (pathname, ttl) => {
-		expect(cacheTtl(pathname)).toBe(ttl);
-	});
-});
 
 describe("withCache", () => {
 	it("serves the second identical request from cache", async () => {
@@ -45,8 +31,8 @@ describe("withCache", () => {
 		expect(await second.json()).toEqual({ page: 1 });
 	});
 
-	it("sets Cache-Control from the route TTL", async () => {
-		const response = await cached(`http://api.test/photos/42?t=${unique()}`, okHandler());
+	it("sets Cache-Control from the TTL", async () => {
+		const response = await cached(`http://api.test/photos/42?t=${unique()}`, okHandler(), 86400);
 
 		expect(response.headers.get("Cache-Control")).toBe("public, max-age=86400");
 	});
@@ -80,15 +66,5 @@ describe("withCache", () => {
 
 		expect(handler).toHaveBeenCalledTimes(2);
 		expect(first.headers.get("Cache-Control")).toBeNull();
-	});
-
-	it("always calls the handler on uncached paths", async () => {
-		const url = `http://api.test/nope?t=${unique()}`;
-		const handler = okHandler();
-
-		await cached(url, handler);
-		await cached(url, handler);
-
-		expect(handler).toHaveBeenCalledTimes(2);
 	});
 });

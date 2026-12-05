@@ -1,3 +1,23 @@
+# API structure
+
+Code is grouped by feature, one folder per feature, files named `<feature>-<layer>.ts`:
+
+| Path | Holds |
+|------|-------|
+| `src/index.ts` | Worker entry. `createApp(env)` instantiates services, controllers and routes by hand |
+| `src/core/` | Shared plumbing: `http.ts` (`HttpError`, `json`), `router.ts`, `cache.ts`, `params.ts` |
+| `src/pexels/` | Pexels integration: `pexels-service.ts` (client, holds the key), `pexels-types.ts`, `pexels-mapper.ts` |
+| `src/photos/` | `photos-routes.ts`, `photos-controller.ts`, `photos-service.ts`, `photos-dto.ts` |
+| `src/docs/` | `docs-routes.ts`, `docs-controller.ts`, `docs-service.ts` (OpenAPI spec, Swagger UI) |
+
+Rules:
+
+- Services and controllers are classes. Dependencies come in through the constructor; no IoC container.
+- Routes parse nothing: controllers parse the request (DTO), call the service, return `json(...)`.
+- Each route declares its `cacheTtl`. Routes without one are never cached.
+- Only `src/pexels/` talks to Pexels.
+- Tests mirror `src/` under `test/`.
+
 # Cloudflare Workers
 
 STOP. Your knowledge of Cloudflare Workers APIs and limits may be outdated. Always retrieve current documentation before any Workers, KV, R2, D1, Durable Objects, Queues, Vectorize, AI, or Agents SDK task.

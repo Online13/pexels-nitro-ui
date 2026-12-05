@@ -1,8 +1,10 @@
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HttpError } from "../src/http";
-import { mapPhoto, mapPhotoPage, pexelsGet } from "../src/pexels";
-import { pexelsPhoto } from "./fixtures";
+import { HttpError } from "../../src/core/http";
+import { PexelsService } from "../../src/pexels/pexels-service";
+
+const pexels = new PexelsService(env.PEXELS_API_KEY);
+const firstPage = { page: 1, perPage: 15 };
 
 function mockFetch(response: Response | Error) {
 	return vi
@@ -24,59 +26,15 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-describe("mapPhoto", () => {
-	it("maps Pexels snake_case fields to the shared Photo", () => {
-		expect(mapPhoto(pexelsPhoto)).toEqual({
-			id: 2014422,
-			width: 3024,
-			height: 3024,
-			url: pexelsPhoto.url,
-			alt: "Brown Rocks During Golden Hour",
-			avgColor: "#978E82",
-			photographer: { id: 680589, name: "Joey Farina", url: "https://www.pexels.com/@joey" },
-			src: pexelsPhoto.src,
-		});
-	});
-
-	it("falls back when alt and avg_color are null", () => {
-		const photo = mapPhoto({ ...pexelsPhoto, alt: null, avg_color: null });
-
-		expect(photo.alt).toBe("");
-		expect(photo.avgColor).toBe("#000000");
-	});
-});
-
-describe("mapPhotoPage", () => {
-	it("turns next_page URL into a page number", () => {
-		const page = mapPhotoPage({
-			photos: [pexelsPhoto],
-			page: 2,
-			per_page: 15,
-			total_results: 8000,
-			next_page: "https://api.pexels.com/v1/curated/?page=3&per_page=15",
-		});
-
-		expect(page).toMatchObject({ page: 2, perPage: 15, totalResults: 8000, nextPage: 3 });
-		expect(page.items).toHaveLength(1);
-	});
-
-	it("returns nextPage null on the last page and defaults totalResults", () => {
-		const page = mapPhotoPage({ photos: [], page: 5, per_page: 15 });
-
-		expect(page.nextPage).toBeNull();
-		expect(page.totalResults).toBe(0);
-	});
-});
-
-describe("pexelsGet", () => {
+describe("PexelsService", () => {
 	it("sends the API key and query params, skipping undefined values", async () => {
 		const fetchSpy = mockFetch(Response.json({ ok: true }));
 
-		const body = await pexelsGet(env, "/search", { query: "ocean", page: 2, color: undefined });
+		const body = await pexels.search({ query: "ocean", color: undefined, page: 2, perPage: 15 });
 
 		expect(body).toEqual({ ok: true });
 		const [url, init] = fetchSpy.mock.calls[0];
-		expect(String(url)).toBe("https://api.pexels.com/v1/search?query=ocean&page=2");
+		expect(String(url)).toBe("https://api.pexels.com/v1/search?query=ocean&page=2&per_page=15");
 		expect(new Headers(init?.headers).get("Authorization")).toBe("test-key");
 	});
 
@@ -89,7 +47,7 @@ describe("pexelsGet", () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		mockFetch(new Response("error", { status: upstream }));
 
-		const error = await catchError(pexelsGet(env, "/curated"));
+		const error = await catchError(pexels.curated(firstPage));
 
 		expect(error.code).toBe(code);
 		expect(error.status).toBe(status);
@@ -99,7 +57,7 @@ describe("pexelsGet", () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		mockFetch(new TypeError("network down"));
 
-		const error = await catchError(pexelsGet(env, "/curated"));
+		const error = await catchError(pexels.curated(firstPage));
 
 		expect(error.code).toBe("upstream_error");
 	});
@@ -107,7 +65,7 @@ describe("pexelsGet", () => {
 	it("maps invalid JSON to upstream_error", async () => {
 		mockFetch(new Response("<html>", { status: 200 }));
 
-		const error = await catchError(pexelsGet(env, "/curated"));
+		const error = await catchError(pexels.curated(firstPage));
 
 		expect(error.code).toBe("upstream_error");
 	});
@@ -115,7 +73,7 @@ describe("pexelsGet", () => {
 	it("fails with internal_error when the key is missing, without calling Pexels", async () => {
 		const fetchSpy = mockFetch(Response.json({}));
 
-		const error = await catchError(pexelsGet({ ...env, PEXELS_API_KEY: "" }, "/curated"));
+		const error = await catchError(new PexelsService("").curated(firstPage));
 
 		expect(error.code).toBe("internal_error");
 		expect(fetchSpy).not.toHaveBeenCalled();

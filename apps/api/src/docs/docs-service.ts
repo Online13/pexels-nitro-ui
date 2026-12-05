@@ -1,5 +1,5 @@
 import { ORIENTATIONS, PER_PAGE_DEFAULT, PER_PAGE_MAX, PHOTO_COLORS } from "@nitro-ui-pexel/shared";
-import { json, STATUS_BY_CODE } from "./http";
+import { STATUS_BY_CODE } from "../core/http";
 
 const ref = (name: string) => ({ $ref: `#/components/${name}` });
 
@@ -15,8 +15,8 @@ const paginatedPhotos = {
 	content: { "application/json": { schema: ref("schemas/PaginatedPhotos") } },
 };
 
-/** OpenAPI description of every route in the router. Served at `/openapi.json`. */
-export const openApiSpec = {
+/** OpenAPI description of every API route. */
+const OPEN_API_SPEC = {
 	openapi: "3.1.0",
 	info: {
 		title: "nitro pexel API",
@@ -180,12 +180,14 @@ const DOCS_HTML = `<!doctype html>
 </html>
 `;
 
-/** GET /openapi.json */
-export async function getOpenApiSpec(): Promise<Response> {
-	return json(openApiSpec);
-}
+export class DocsService {
+	/** Served at `/openapi.json`. */
+	getOpenApiSpec() {
+		return OPEN_API_SPEC;
+	}
 
-/** GET /docs: Swagger UI for `/openapi.json`. */
-export async function getDocs(): Promise<Response> {
-	return new Response(DOCS_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+	/** Swagger UI page for `/openapi.json`. */
+	getSwaggerUiHtml(): string {
+		return DOCS_HTML;
+	}
 }

@@ -1,12 +1,15 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { openApiSpec } from "../src/docs";
-import { dispatch, routes } from "../src/index";
+import { DocsService } from "../../src/docs/docs-service";
+import { createApp } from "../../src/index";
 
 const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
 
+const app = createApp(env);
+const openApiSpec = new DocsService().getOpenApiSpec();
+
 function call(path: string) {
-	return dispatch(new IncomingRequest(`http://api.test${path}`), env);
+	return app.dispatch(new IncomingRequest(`http://api.test${path}`));
 }
 
 const DOC_ROUTES = ["/openapi.json", "/docs"];
@@ -21,8 +24,8 @@ describe("GET /openapi.json", () => {
 	});
 
 	it("documents every API route and nothing else", () => {
-		const apiPaths = routes
-			.map((route) => route.pattern.pathname)
+		const apiPaths = app.routes
+			.map((route) => route.path)
 			.filter((path) => !DOC_ROUTES.includes(path))
 			.map((path) => path.replace(/:(\w+)/g, "{$1}"));
 
