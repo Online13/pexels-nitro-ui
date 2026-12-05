@@ -1,6 +1,6 @@
 # pexel-nitro-ui
 
-Monorepo to explore **Nitro UI** (native mobile UI with React) through a real use case: a Pexels photo/video browser.
+Monorepo to explore **Nitro UI** (native mobile UI with React) through a real use case: a mobile app for Pexels photos and videos.
 The mobile app never calls Pexels directly. It calls our API, which proxies Pexels and holds the API key.
 
 ## Structure
