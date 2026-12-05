@@ -1,12 +1,10 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { DocsService } from "../../src/docs/docs-service";
 import { createApp } from "../../src/index";
 
 const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
 
 const app = createApp(env);
-const openApiSpec = new DocsService().getOpenApiSpec();
 
 function call(path: string) {
 	return app.dispatch(new IncomingRequest(`http://api.test${path}`));
@@ -23,7 +21,8 @@ describe("GET /openapi.json", () => {
 		expect(await response.json()).toMatchObject({ openapi: "3.1.0", info: { title: "nitro pexel API" } });
 	});
 
-	it("documents every API route and nothing else", () => {
+	it("documents every API route and nothing else", async () => {
+		const openApiSpec = (await (await call("/openapi.json")).json()) as { paths: object };
 		const apiPaths = app.routes
 			.map((route) => route.path)
 			.filter((path) => !DOC_ROUTES.includes(path))
@@ -32,7 +31,8 @@ describe("GET /openapi.json", () => {
 		expect(Object.keys(openApiSpec.paths).sort()).toEqual(apiPaths.sort());
 	});
 
-	it("resolves every $ref", () => {
+	it("resolves every $ref", async () => {
+		const openApiSpec = await (await call("/openapi.json")).json();
 		const refs = JSON.stringify(openApiSpec).match(/"#\/components\/[^"]+"/g) ?? [];
 
 		for (const ref of refs) {

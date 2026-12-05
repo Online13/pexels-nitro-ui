@@ -1,5 +1,6 @@
 import { withCache } from "./cache";
 import { errorResponse, HttpError } from "./http";
+import type { OpenApiOperation } from "./openapi";
 
 export type RouteParams = Record<string, string | undefined>;
 
@@ -9,6 +10,8 @@ export type Route = {
 	handler: (request: Request, params: RouteParams) => Response | Promise<Response>;
 	/** Seconds to cache 200 responses. Omit to never cache. */
 	cacheTtl?: number;
+	/** OpenAPI operation for `/openapi.json`. Omit to leave the route out of the spec. */
+	docs?: OpenApiOperation;
 };
 
 type Match = { route: Route; params: RouteParams };
