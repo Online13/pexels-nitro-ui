@@ -1,7 +1,6 @@
 import { AnimationCurve, View, type ViewRef } from "nitro-ui-renderer";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { motion, radius, sizes, spacing, useTheme } from "../../theme";
-import { HorizontalList } from "../atoms/HorizontalList";
 import { Pressable } from "../core/Pressable";
 import { Text } from "../atoms/Text";
 
@@ -17,8 +16,6 @@ interface TabsProps<T extends string> {
 
 const height = sizes.hitTarget;
 const slideDistance = spacing.xxl;
-
-const keyOf = (option: TabOption<string>) => option.value;
 
 export function Tabs<T extends string>({
   options,
@@ -42,26 +39,22 @@ export function Tabs<T extends string>({
         style={{ background: theme.border }}
         layout={{ position: "absolute", left: 0, right: 0, bottom: 0, height: sizes.hairline }}
       />
-      <View layout={{ flex: 1 }}>
-        <HorizontalList
-          items={options}
-          keyOf={keyOf}
-          height={height}
-          gap={spacing.xl}
-          contentPadding={{ left: inset, right: inset }}
-          renderItem={(option) => (
-            <Tab
-              label={option.label}
-              selected={option.value === value}
-              direction={direction}
-              onPress={() => {
-                if (option.value !== value) {
-                  onChange(option.value);
-                }
-              }}
-            />
-          )}
-        />
+      <View
+        layout={{ flex: 1, flexDirection: "row", gap: spacing.xl, paddingHorizontal: inset }}
+      >
+        {options.map((option) => (
+          <Tab
+            key={option.value}
+            label={option.label}
+            selected={option.value === value}
+            direction={direction}
+            onPress={() => {
+              if (option.value !== value) {
+                onChange(option.value);
+              }
+            }}
+          />
+        ))}
       </View>
       {accessory ? (
         <View layout={{ justifyContent: "center", paddingRight: spacing.xs }}>{accessory}</View>
