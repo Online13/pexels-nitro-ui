@@ -1,6 +1,6 @@
-import type { Photo } from "@nitro-ui-pexel/shared";
 import { View } from "nitro-ui-renderer";
 import { icons } from "../../assets/icons";
+import type { BundledPhoto } from "../../constants/sample-photos";
 import { motion, radius, spacing, useTheme } from "../../theme";
 import { Icon } from "../atoms/Icon";
 import { Text } from "../atoms/Text";
@@ -12,7 +12,7 @@ const columnOffsets = [spacing.xl, 0, spacing.xxl + spacing.lg];
 const fadeHeight = 140;
 
 interface Props {
-  photos: readonly Photo[];
+  photos: readonly BundledPhoto[];
   width: number;
 }
 
@@ -69,6 +69,7 @@ export function PhotoMosaic({ photos, width }: Props) {
                 <PhotoTile
                   key={photo.id}
                   photo={photo}
+                  image={photo.image}
                   width={columnWidth}
                   height={Math.min((columnWidth * photo.height) / photo.width, columnWidth * 1.6)}
                 />

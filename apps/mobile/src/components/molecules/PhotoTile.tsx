@@ -11,6 +11,7 @@ interface Props {
   height?: number;
   onPress?: (photo: Photo) => void;
   source?: keyof Photo["src"];
+  image?: ImageLoader;
   rounded?: boolean;
 }
 
@@ -20,13 +21,35 @@ export function PhotoTile({
   height: fixedHeight,
   onPress,
   source = "medium",
+  image,
   rounded = true,
 }: Props) {
+  const height = fixedHeight ?? (width * photo.height) / photo.width;
+
+  return (
+    <Pressable
+      onPress={onPress ? () => onPress(photo) : undefined}
+      disabled={!onPress}
+      style={{
+        background: photo.avgColor,
+        cornerRadius: rounded ? radius.md : 0,
+        cornerCurve: "continuous",
+      }}
+      layout={{ width, height, overflow: "hidden" }}
+    >
+      {image ? (
+        <Image image={image} resizeMode="cover" layout={{ width, height }} />
+      ) : (
+        <RemotePhoto url={photo.src[source]} width={width} height={height} />
+      )}
+    </Pressable>
+  );
+}
+
+function RemotePhoto({ url, width, height }: { url: string; width: number; height: number }) {
   const [loaded, setLoaded] = useState(false);
   const image = useRef<ViewRef>(null);
-  const currentUrl = useRef(photo.src[source]);
-  const url = photo.src[source];
-  const height = fixedHeight ?? (width * photo.height) / photo.width;
+  const currentUrl = useRef(url);
 
   const loader = useMemo(
     () =>
@@ -65,19 +88,8 @@ export function PhotoTile({
   }, [loaded]);
 
   return (
-    <Pressable
-      onPress={onPress ? () => onPress(photo) : undefined}
-      disabled={!onPress}
-      style={{
-        background: photo.avgColor,
-        cornerRadius: rounded ? radius.md : 0,
-        cornerCurve: "continuous",
-      }}
-      layout={{ width, height, overflow: "hidden" }}
-    >
-      <View ref={image} layout={{ width, height }}>
-        <Image image={loader} recyclingKey={url} resizeMode="cover" layout={{ width, height }} />
-      </View>
-    </Pressable>
+    <View ref={image} layout={{ width, height }}>
+      <Image image={loader} recyclingKey={url} resizeMode="cover" layout={{ width, height }} />
+    </View>
   );
 }

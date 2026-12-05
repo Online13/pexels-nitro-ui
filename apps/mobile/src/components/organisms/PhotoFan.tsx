@@ -1,5 +1,5 @@
-import type { Photo } from "@nitro-ui-pexel/shared";
 import { View } from "nitro-ui-renderer";
+import type { BundledPhoto } from "../../constants/sample-photos";
 import { brand, motion, radius, spacing, useTheme } from "../../theme";
 import { Text } from "../atoms/Text";
 import { Reveal } from "../core/Reveal";
@@ -14,7 +14,7 @@ const fan = [
 ];
 
 interface Props {
-  photos: readonly Photo[];
+  photos: readonly BundledPhoto[];
   width: number;
 }
 
@@ -59,7 +59,7 @@ export function PhotoFan({ photos, width }: Props) {
                 photo={photo}
                 width={cardWidth - cardBorder * 2}
                 height={cardHeight - cardBorder * 2}
-                source="portrait"
+                image={photo.image}
               />
               <View
                 style={{
