@@ -1,4 +1,4 @@
-import { Root } from "./routes";
+import { Root } from "./Routes";
 
 export function App() {
   return <Root />;

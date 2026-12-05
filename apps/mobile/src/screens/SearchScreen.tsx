@@ -9,11 +9,11 @@ import { StateView } from "../components/molecules/StateView";
 import { SwatchRow } from "../components/molecules/SwatchRow";
 import { MasonryGrid } from "../components/organisms/MasonryGrid";
 import { Scaffold } from "../components/templates/Scaffold";
-import { colorSwatches, orientationOptions, type OrientationFilter } from "../constants/photoFilters";
+import { colorSwatches, orientationOptions, type OrientationFilter } from "../constants/photo-filters";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { usePhotoFeed } from "../hooks/usePhotoFeed";
 import { useScrolledPast } from "../hooks/useScrolledPast";
-import type { Routes } from "../routes";
+import type { Routes } from "../Routes";
 import { photosApi } from "../services/api";
 import { spacing } from "../theme";
 

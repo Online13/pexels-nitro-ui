@@ -8,7 +8,7 @@ import { MasonryGrid } from "../components/organisms/MasonryGrid";
 import { Tabs, type TabOption } from "../components/organisms/Tabs";
 import { Scaffold } from "../components/templates/Scaffold";
 import { usePhotoFeed, type FetchPhotoPage } from "../hooks/usePhotoFeed";
-import type { Routes } from "../routes";
+import type { Routes } from "../Routes";
 import { photosApi } from "../services/api";
 import { spacing } from "../theme";
 import {
