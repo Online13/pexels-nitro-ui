@@ -1,47 +1,24 @@
-import { PER_PAGE_DEFAULT, PER_PAGE_MAX } from "@nitro-ui-pexel/shared";
+import * as z from "zod";
 import { HttpError } from "./http";
 
-export type Pagination = { page: number; perPage: number };
-
-/**
- * Reads `page` and `perPage` from the query string.
- * Both must be positive integers; `perPage` is capped at `PER_PAGE_MAX`.
- */
-export function parsePagination(searchParams: URLSearchParams): Pagination {
-	const page = parseOptionalPositiveInt(searchParams, "page") ?? 1;
-	const perPage = parseOptionalPositiveInt(searchParams, "perPage") ?? PER_PAGE_DEFAULT;
-	return { page, perPage: Math.min(perPage, PER_PAGE_MAX) };
+/** Positive integer read from a query string or a path segment. */
+export function positiveInt() {
+	return z.coerce.number({ error: "must be a positive integer" }).int().min(1);
 }
 
-/**
- * Reads an optional enum value from the query string.
- * Returns undefined when absent or empty, throws 400 when not one of `values`.
- */
-export function parseEnum<T extends string>(
-	searchParams: URLSearchParams,
-	name: string,
-	values: readonly T[],
-	isValue: (value: string) => value is T,
-): T | undefined {
-	const raw = searchParams.get(name);
-	if (raw === null || raw === "") return undefined;
-	if (!isValue(raw)) {
-		throw new HttpError("bad_request", `${name} must be one of: ${values.join(", ")}`);
+/** Query parameters as an object. Empty values count as absent; a repeated name keeps its first value. */
+export function queryOf(request: Request): Record<string, string> {
+	const query = new Map<string, string>();
+	for (const [name, value] of new URL(request.url).searchParams) {
+		if (value !== "" && !query.has(name)) query.set(name, value);
 	}
-	return raw;
+	return Object.fromEntries(query);
 }
 
-/** Parses a positive integer. Throws 400 naming the `name` parameter otherwise. */
-export function parsePositiveInt(raw: string, name: string): number {
-	const value = Number(raw);
-	if (!/^\d+$/.test(raw) || value < 1 || !Number.isSafeInteger(value)) {
-		throw new HttpError("bad_request", `${name} must be a positive integer`);
-	}
-	return value;
-}
-
-function parseOptionalPositiveInt(searchParams: URLSearchParams, name: string): number | undefined {
-	const raw = searchParams.get(name);
-	if (raw === null) return undefined;
-	return parsePositiveInt(raw, name);
+/** Validates request input against a schema. Throws 400 naming the first invalid parameter. */
+export function parseRequest<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
+	const result = schema.safeParse(input);
+	if (result.success) return result.data;
+	const [issue] = result.error.issues;
+	throw new HttpError("bad_request", `${issue.path.join(".")} ${issue.message}`);
 }
