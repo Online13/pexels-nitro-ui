@@ -1,6 +1,10 @@
 # pexels-nitro-ui
 
-Mobile app for Pexels photos, built to explore Nitro UI, with a Bun monorepo, a Cloudflare Worker API proxy, and shared TypeScript types.
+![Version](https://img.shields.io/badge/version-1.0.0-black)
+[![Nitro UI](https://img.shields.io/badge/Nitro_UI-0.3.0-orange)](https://github.com/margelo/nitro-ui)
+[![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
+
+Mobile app for [Pexels](https://www.pexels.com) photos, built to explore [Nitro UI](https://github.com/margelo/nitro-ui), with a Bun monorepo, a Cloudflare Worker API proxy, and shared TypeScript types.
 
 ![nitro pexel: onboarding, curated photos and photo detail](docs/screenshots/showcase.jpg)
 
@@ -10,6 +14,11 @@ Mobile app for Pexels photos, built to explore Nitro UI, with a Bun monorepo, a 
 |----------|--------|
 | Android | Tested on a Pixel 2 XL (Android 11), release build |
 | iOS | Not tested |
+
+## Credits
+
+- Photos and videos are provided by [Pexels](https://www.pexels.com) through the [Pexels API](https://www.pexels.com/api/). The masonry photo grid follows the layout of the Pexels website.
+- The UI is built with [Nitro UI](https://github.com/margelo/nitro-ui).
 
 ## License
 
