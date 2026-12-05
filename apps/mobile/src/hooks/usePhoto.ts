@@ -16,17 +16,31 @@ export interface PhotoResource extends State {
 
 const initialState: State = { photo: null, status: "loading", error: null };
 
+function readyState(photo: Photo): State {
+  return { photo, status: "ready", error: null };
+}
+
+function cachedState(id: number): State {
+  const photo = photosApi.getCachedPhoto(id);
+  return photo ? readyState(photo) : initialState;
+}
+
 export function usePhoto(id: number): PhotoResource {
-  const [state, setState] = useState(initialState);
+  const [state, setState] = useState(() => cachedState(id));
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    const cached = photosApi.getCachedPhoto(id);
+    if (cached) {
+      setState((current) => (current.photo === cached ? current : readyState(cached)));
+      return;
+    }
     let active = true;
     setState(initialState);
     photosApi.getPhoto(id).then(
       (photo) => {
         if (!active) return;
-        setState({ photo, status: "ready", error: null });
+        setState(readyState(photo));
       },
       (error: unknown) => {
         if (!active) return;

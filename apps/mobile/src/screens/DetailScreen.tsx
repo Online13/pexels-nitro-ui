@@ -5,7 +5,7 @@ import { useSafeAreaInsets, View, type ViewRef } from "nitro-ui-renderer";
 import { useCallback, useMemo, useRef } from "react";
 import { icons } from "../assets/icons";
 import { IconButton } from "../components/atoms/IconButton";
-import { Spinner } from "../components/atoms/Spinner";
+import { PhotoDetailsSkeleton } from "../components/molecules/PhotoDetailsSkeleton";
 import { StateView } from "../components/molecules/StateView";
 import { MasonryGrid } from "../components/organisms/MasonryGrid";
 import { PhotoDetails } from "../components/organisms/PhotoDetails";
@@ -71,11 +71,7 @@ export function DetailScreen() {
     <Scaffold layout={{ paddingTop: 0, paddingBottom: 0 }}>
       <StatusBar style={statusBarStyle} />
       <View ref={content} layout={{ flex: 1 }}>
-        {status === "loading" ? (
-          <View layout={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-            <Spinner />
-          </View>
-        ) : null}
+        {status === "loading" ? <PhotoDetailsSkeleton width={width} /> : null}
         {status === "error" ? (
           <StateView state="error" message={error ?? "Something went wrong."} onRetry={retry} />
         ) : null}
