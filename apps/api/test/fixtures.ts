@@ -1,4 +1,4 @@
-import type { PexelsPhoto, PexelsPhotoPage } from "../src/pexels";
+import type { PexelsPhoto, PexelsPhotoPage } from "../src/pexels/pexels-types";
 
 export const pexelsPhoto: PexelsPhoto = {
 	id: 2014422,

@@ -8,8 +8,8 @@ export type Pagination = { page: number; perPage: number };
  * Both must be positive integers; `perPage` is capped at `PER_PAGE_MAX`.
  */
 export function parsePagination(searchParams: URLSearchParams): Pagination {
-	const page = parsePositiveInt(searchParams, "page") ?? 1;
-	const perPage = parsePositiveInt(searchParams, "perPage") ?? PER_PAGE_DEFAULT;
+	const page = parseOptionalPositiveInt(searchParams, "page") ?? 1;
+	const perPage = parseOptionalPositiveInt(searchParams, "perPage") ?? PER_PAGE_DEFAULT;
 	return { page, perPage: Math.min(perPage, PER_PAGE_MAX) };
 }
 
@@ -31,21 +31,17 @@ export function parseEnum<T extends string>(
 	return raw;
 }
 
-/** Reads a photo id from a path segment. Throws 400 when it is not a positive integer. */
-export function parsePhotoId(raw: string | undefined): number {
-	return toPositiveInt(raw ?? "", "id");
-}
-
-function parsePositiveInt(searchParams: URLSearchParams, name: string): number | undefined {
-	const raw = searchParams.get(name);
-	if (raw === null) return undefined;
-	return toPositiveInt(raw, name);
-}
-
-function toPositiveInt(raw: string, name: string): number {
+/** Parses a positive integer. Throws 400 naming the `name` parameter otherwise. */
+export function parsePositiveInt(raw: string, name: string): number {
 	const value = Number(raw);
 	if (!/^\d+$/.test(raw) || value < 1 || !Number.isSafeInteger(value)) {
 		throw new HttpError("bad_request", `${name} must be a positive integer`);
 	}
 	return value;
+}
+
+function parseOptionalPositiveInt(searchParams: URLSearchParams, name: string): number | undefined {
+	const raw = searchParams.get(name);
+	if (raw === null) return undefined;
+	return parsePositiveInt(raw, name);
 }

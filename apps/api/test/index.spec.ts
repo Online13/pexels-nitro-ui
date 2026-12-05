@@ -1,7 +1,7 @@
 import { createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import worker from "../src/index";
+import worker, { createApp } from "../src/index";
 
 // Typed `Request` for `worker.fetch()`, as in the Workers vitest template.
 const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
@@ -30,5 +30,20 @@ describe("router", () => {
 		expect(response.status).toBe(405);
 		expect(response.headers.get("Allow")).toBe("GET");
 		expect(await response.json()).toMatchObject({ error: { code: "method_not_allowed" } });
+	});
+});
+
+describe("app routes", () => {
+	it("caches photo routes with their TTL and never caches docs", () => {
+		const ttls = Object.fromEntries(createApp(env).routes.map((route) => [route.path, route.cacheTtl]));
+
+		expect(ttls).toEqual({
+			"/openapi.json": undefined,
+			"/docs": undefined,
+			"/photos/curated": 600,
+			"/photos/search": 600,
+			"/photos/:id": 86400,
+			"/photos/:id/similar": 3600,
+		});
 	});
 });

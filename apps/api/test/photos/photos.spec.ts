@@ -1,13 +1,15 @@
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dispatch } from "../src/index";
-import type { PexelsPhoto } from "../src/pexels";
-import { pexelsPage, pexelsPhoto } from "./fixtures";
+import { createApp } from "../../src/index";
+import type { PexelsPhoto } from "../../src/pexels/pexels-types";
+import { pexelsPage, pexelsPhoto } from "../fixtures";
 
 const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
 
+const app = createApp(env);
+
 function call(path: string) {
-	return dispatch(new IncomingRequest(`http://api.test${path}`), env);
+	return app.dispatch(new IncomingRequest(`http://api.test${path}`));
 }
 
 function mockPexels(body: unknown, status = 200) {
