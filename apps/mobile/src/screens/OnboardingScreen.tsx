@@ -12,9 +12,9 @@ import { NitroSpeedLines } from "../components/organisms/NitroSpeedLines";
 import { PhotoFan } from "../components/organisms/PhotoFan";
 import { PhotoMosaic } from "../components/organisms/PhotoMosaic";
 import { Scaffold } from "../components/templates/Scaffold";
-import { fanPhotos, mosaicPhotos } from "../constants/samplePhotos";
+import { fanPhotos, mosaicPhotos } from "../constants/sample-photos";
 import { useRootWidth } from "../hooks/useRootWidth";
-import type { Routes } from "../routes";
+import type { Routes } from "../Routes";
 import { completeOnboarding } from "../services/storage/onboarding-storage";
 import { motion, spacing, typography } from "../theme";
 

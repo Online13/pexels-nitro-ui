@@ -28,8 +28,8 @@ import {
   colorSwatches as swatches,
   orientationOptions as orientations,
   type OrientationFilter,
-} from "../constants/photoFilters";
-import { samplePhoto } from "../constants/samplePhotos";
+} from "../constants/photo-filters";
+import { samplePhoto } from "../constants/sample-photos";
 import { radius, spacing, useTheme } from "../theme";
 
 type Category = "curated" | "nature" | "architecture" | "people" | "travel" | "food";

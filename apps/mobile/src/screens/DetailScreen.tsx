@@ -15,9 +15,9 @@ import { usePhotoDownload } from "../hooks/usePhotoDownload";
 import { usePhotoFeed } from "../hooks/usePhotoFeed";
 import { useRootWidth } from "../hooks/useRootWidth";
 import { useScrolledPast } from "../hooks/useScrolledPast";
-import { isLightColor } from "../lib/color/isLightColor";
+import { isLightColor } from "../utils/color";
 import { StatusBar } from "../lib/status-bar/StatusBar";
-import type { Routes } from "../routes";
+import type { Routes } from "../Routes";
 import { photosApi } from "../services/api";
 import { brand, spacing, useTheme } from "../theme";
 
