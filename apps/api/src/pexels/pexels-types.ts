@@ -1,4 +1,4 @@
-import type { Pagination } from "../core/params";
+import type { Pagination } from "../core/pagination";
 
 /** Photo as returned by Pexels. */
 export type PexelsPhoto = {

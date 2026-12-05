@@ -1,24 +1,45 @@
-import { isOrientation, isPhotoColor, ORIENTATIONS, PHOTO_COLORS, type Orientation, type PhotoColor } from "@nitro-ui-pexel/shared";
-import { HttpError } from "../core/http";
-import { parseEnum, parsePagination, parsePositiveInt, type Pagination } from "../core/params";
+import { ORIENTATIONS, PHOTO_COLORS } from "@nitro-ui-pexel/shared";
+import * as z from "zod";
+import { paginatedSchema, paginationQuerySchema } from "../core/pagination";
+import { positiveInt } from "../core/params";
 
-export type SearchPhotosDto = Pagination & {
-	query: string;
-	orientation?: Orientation;
-	color?: PhotoColor;
-};
+export const photoIdParamsSchema = z.object({
+	id: positiveInt().meta({ example: 2014422 }),
+});
 
-/** Reads `/photos/search` query parameters. Throws 400 on a missing query or an invalid parameter. */
-export function parseSearchPhotos(searchParams: URLSearchParams): SearchPhotosDto {
-	const query = searchParams.get("query")?.trim();
-	if (!query) throw new HttpError("bad_request", "query is required");
+export const searchPhotosQuerySchema = z.object({
+	query: z.string({ error: "is required" }).trim().min(1, { error: "is required" }).meta({ example: "ocean" }),
+	orientation: z.enum(ORIENTATIONS, { error: `must be one of: ${ORIENTATIONS.join(", ")}` }).optional(),
+	color: z.enum(PHOTO_COLORS, { error: `must be one of: ${PHOTO_COLORS.join(", ")}` }).optional(),
+	...paginationQuerySchema.shape,
+});
 
-	const orientation = parseEnum(searchParams, "orientation", ORIENTATIONS, isOrientation);
-	const color = parseEnum(searchParams, "color", PHOTO_COLORS, isPhotoColor);
-	return { query, orientation, color, ...parsePagination(searchParams) };
-}
+export type SearchPhotosDto = z.output<typeof searchPhotosQuerySchema>;
 
-/** Reads a photo id from a path segment. Throws 400 when it is not a positive integer. */
-export function parsePhotoId(raw: string | undefined): number {
-	return parsePositiveInt(raw ?? "", "id");
-}
+export const photoSchema = z
+	.object({
+		id: z.number().int(),
+		width: z.number().int().meta({ description: "Original width in pixels" }),
+		height: z.number().int().meta({ description: "Original height in pixels" }),
+		url: z.url().meta({ description: "Photo page on pexels.com" }),
+		alt: z.string().meta({ description: "Text description, can be empty" }),
+		avgColor: z.string().meta({ example: "#7A8B6F" }),
+		photographer: z.object({
+			id: z.number().int(),
+			name: z.string(),
+			url: z.url(),
+		}),
+		src: z.object({
+			original: z.url(),
+			large2x: z.url(),
+			large: z.url(),
+			medium: z.url(),
+			small: z.url(),
+			portrait: z.url(),
+			landscape: z.url(),
+			tiny: z.url(),
+		}),
+	})
+	.meta({ id: "Photo" });
+
+export const paginatedPhotosSchema = paginatedSchema(photoSchema).meta({ id: "PaginatedPhotos" });

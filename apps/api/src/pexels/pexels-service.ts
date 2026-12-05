@@ -1,5 +1,5 @@
 import { HttpError } from "../core/http";
-import type { Pagination } from "../core/params";
+import type { Pagination } from "../core/pagination";
 import type { PexelsPhoto, PexelsPhotoPage, PexelsSearchParams } from "./pexels-types";
 
 const PEXELS_BASE_URL = "https://api.pexels.com/v1";

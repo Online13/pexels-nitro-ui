@@ -1,4 +1,5 @@
-import { mergeComponents, toOpenApiPath, type OpenApiComponents } from "../core/openapi";
+import { createDocument } from "zod-openapi";
+import { toOpenApiPath } from "../core/openapi";
 import type { Route } from "../core/router";
 
 const SWAGGER_UI = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0";
@@ -21,16 +22,16 @@ const DOCS_HTML = `<!doctype html>
 </html>
 `;
 
-/** Builds the API docs from what each feature declares: route operations and shared components. */
+/** Builds the API docs from the operations the routes declare. */
 export class DocsService {
-	constructor(
-		private readonly routes: readonly Route[],
-		private readonly components: readonly OpenApiComponents[],
-	) {}
+	constructor(private readonly routes: readonly Route[]) {}
 
-	/** OpenAPI spec of every route that declares `docs`. Served at `/openapi.json`. */
+	/**
+	 * OpenAPI spec of every route that declares `docs`. Served at `/openapi.json`.
+	 * Schemas with a `meta({ id })` become components; two different schemas with the same id throw.
+	 */
 	getOpenApiSpec() {
-		return {
+		return createDocument({
 			openapi: "3.1.0",
 			info: {
 				title: "nitro pexel API",
@@ -40,8 +41,7 @@ export class DocsService {
 			paths: Object.fromEntries(
 				this.routes.flatMap((route) => (route.docs ? [[toOpenApiPath(route.path), { get: route.docs }]] : [])),
 			),
-			components: mergeComponents(this.components),
-		};
+		});
 	}
 
 	/** Swagger UI page for `/openapi.json`. */

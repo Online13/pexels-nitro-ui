@@ -6,17 +6,19 @@ File and folder names are kebab-case (`photos-controller.ts`, `pexels-types.ts`)
 | Path | Holds |
 |------|-------|
 | `src/index.ts` | Worker entry. `createApp(env)` instantiates services, controllers and routes by hand |
-| `src/core/` | Shared plumbing: `http.ts` (`HttpError`, `json`), `router.ts`, `cache.ts`, `params.ts`, `openapi.ts` (helpers, shared components) |
+| `src/core/` | Shared plumbing: `http.ts` (`HttpError`, `json`), `router.ts`, `cache.ts`, `params.ts` (`parseRequest`, `queryOf`), `pagination.ts`, `openapi.ts` (`ApiError` schema, error responses) |
 | `src/pexels/` | Pexels integration: `pexels-service.ts` (client, holds the key), `pexels-types.ts`, `pexels-mapper.ts` |
-| `src/photos/` | `photos-routes.ts`, `photos-controller.ts`, `photos-service.ts`, `photos-dto.ts`, `photos-openapi.ts` |
+| `src/photos/` | `photos-routes.ts`, `photos-controller.ts`, `photos-service.ts`, `photos-dto.ts` (Zod schemas), `photos-openapi.ts` |
 | `src/docs/` | `docs-routes.ts`, `docs-controller.ts`, `docs-service.ts` (builds `/openapi.json` from the routes, Swagger UI) |
 
 Rules:
 
 - Services and controllers are classes. Dependencies come in through the constructor; no IoC container.
-- Routes parse nothing: controllers parse the request (DTO), call the service, return `json(...)`.
+- Routes parse nothing: controllers parse the request with `parseRequest(schema, ...)`, call the service, return `json(...)`.
+- Request and response shapes are Zod schemas in `<feature>-dto.ts`. The same schema validates requests and generates `/openapi.json` (zod-openapi). Give reusable schemas a `.meta({ id })`; never hand-write JSON Schema.
+- `test/contract.spec.ts` checks at type level that the schemas match `@nitro-ui-pexel/shared`. Add a line there for every new schema of a shared type. `packages/shared` stays free of runtime dependencies.
 - Each route declares its `cacheTtl`. Routes without one are never cached.
-- Each route declares its OpenAPI operation in `docs`, written in `<feature>-openapi.ts` with the feature's schemas. Register new feature components in `createApp`.
+- Each route declares its OpenAPI operation in `docs`, written in `<feature>-openapi.ts` from the feature's schemas.
 - Only `src/pexels/` talks to Pexels.
 - Tests mirror `src/` under `test/`.
 

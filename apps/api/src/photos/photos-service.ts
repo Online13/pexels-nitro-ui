@@ -1,5 +1,5 @@
 import type { Orientation, Paginated, Photo } from "@nitro-ui-pexel/shared";
-import type { Pagination } from "../core/params";
+import type { Pagination } from "../core/pagination";
 import { mapPhoto, mapPhotoPage } from "../pexels/pexels-mapper";
 import type { PexelsService } from "../pexels/pexels-service";
 import type { PexelsPhoto } from "../pexels/pexels-types";
