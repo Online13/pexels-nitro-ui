@@ -2,6 +2,7 @@ import type { Photo } from "@nitro-ui-pexel/shared";
 import { AnimationCurve, Image, View, type ViewRef } from "nitro-ui-renderer";
 import { ImageLoader } from "nitro-ui-renderer/hybrids";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { isImageReady, loadImageBytes } from "../../services/images/image-cache";
 import { motion, radius } from "../../theme";
 import { Pressable } from "../core/Pressable";
 
@@ -54,11 +55,7 @@ function RemotePhoto({ url, width, height }: { url: string; width: number; heigh
   const loader = useMemo(
     () =>
       new ImageLoader(async () => {
-        const response = await fetch(url);
-        if (!response.ok) {
-          throw new Error(`Image request failed: ${response.status}`);
-        }
-        const bytes = await response.arrayBuffer();
+        const bytes = await loadImageBytes(url);
         if (currentUrl.current === url) {
           setLoaded(true);
         }
@@ -71,7 +68,7 @@ function RemotePhoto({ url, width, height }: { url: string; width: number; heigh
     currentUrl.current = url;
     setLoaded(false);
     if (image.current) {
-      image.current.opacity = 0;
+      image.current.opacity = isImageReady(url) ? 1 : 0;
     }
   }, [url]);
 

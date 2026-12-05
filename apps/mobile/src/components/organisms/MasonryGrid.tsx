@@ -22,6 +22,7 @@ const maxBlockTiles = 10;
 const balanceTolerance = 0.25;
 const footerHeight = 88;
 const statusHeight = 420;
+const revealDistance = 2400;
 
 interface Tile {
   photo: Photo;
@@ -37,6 +38,10 @@ interface Block {
   signature: string;
 }
 
+interface BlockItem extends Block {
+  trigger: boolean;
+}
+
 interface Footer {
   status: FeedStatus;
   hasMore: boolean;
@@ -49,7 +54,7 @@ interface Status {
   emptyMessage: string;
 }
 
-type Rows = { header: ReactNode; status: Status; block: Block; footer: Footer };
+type Rows = { header: ReactNode; status: Status; block: BlockItem; footer: Footer };
 
 interface Props {
   feed: PhotoFeed;
@@ -77,7 +82,9 @@ export function MasonryGrid({
           previous.data.status === next.data.status &&
           previous.data.error === next.data.error &&
           previous.data.emptyMessage === next.data.emptyMessage,
-        block: (previous, next) => previous.data.signature === next.data.signature,
+        block: (previous, next) =>
+          previous.data.signature === next.data.signature &&
+          previous.data.trigger === next.data.trigger,
         footer: (previous, next) =>
           previous.data.status === next.data.status &&
           previous.data.hasMore === next.data.hasMore &&
@@ -117,14 +124,15 @@ export function MasonryGrid({
         });
       }
     } else {
-      for (const block of blocks) {
+      const trigger = revealIndex(blocks);
+      blocks.forEach((block, index) => {
         rows.push({
           key: String(block.columns[0][0].photo.id),
           type: "block",
-          data: block,
+          data: { ...block, trigger: index === trigger },
           height: block.height + gap,
         });
-      }
+      });
       rows.push({
         key: "footer",
         type: "footer",
@@ -151,13 +159,13 @@ export function MasonryGrid({
 
   const renderers = useMemo<ListRenderers<Rows>>(() => {
     const press = (photo: Photo) => handlers.current.onPressPhoto(photo);
-    const loadMore = () => handlers.current.feed.loadMore();
+    const showMore = () => handlers.current.feed.showMore();
     const retry = () => handlers.current.feed.retry();
     return {
       header: ({ item }) => item.data,
       status: ({ item }) => <StatusRow status={item.data} onRetry={retry} />,
-      block: ({ item }) => <BlockRow block={item.data} onPress={press} />,
-      footer: ({ item }) => <GridFooter footer={item.data} onEndReached={loadMore} onRetry={retry} />,
+      block: ({ item }) => <BlockRow block={item.data} onPress={press} onReveal={showMore} />,
+      footer: ({ item }) => <GridFooter footer={item.data} onEndReached={showMore} onRetry={retry} />,
     };
   }, []);
 
@@ -213,7 +221,19 @@ function StatusRow({ status, onRetry }: { status: Status; onRetry: () => void })
   );
 }
 
-function BlockRow({ block, onPress }: { block: Block; onPress: (photo: Photo) => void }) {
+interface BlockRowProps {
+  block: BlockItem;
+  onPress: (photo: Photo) => void;
+  onReveal: () => void;
+}
+
+function BlockRow({ block, onPress, onReveal }: BlockRowProps) {
+  const firstPhotoId = block.columns[0][0].photo.id;
+
+  useEffect(() => {
+    if (block.trigger) onReveal();
+  }, [block.trigger, firstPhotoId, onReveal]);
+
   return (
     <View layout={{ flexDirection: "row", gap, paddingBottom: gap, paddingHorizontal: spacing.screen }}>
       {block.columns.map((tiles, column) => (
@@ -252,6 +272,15 @@ function GridFooter({ footer, onEndReached, onRetry }: FooterProps) {
       {status === "loadMoreError" ? <Button title="Retry" variant="secondary" onPress={onRetry} /> : null}
     </View>
   );
+}
+
+function revealIndex(blocks: readonly Block[]): number {
+  let distance = 0;
+  for (let index = blocks.length - 1; index > 0; index--) {
+    distance += blocks[index].height + gap;
+    if (distance >= revealDistance) return index;
+  }
+  return 0;
 }
 
 function layoutBlocks(photos: readonly Photo[], columnWidth: number): Block[] {
