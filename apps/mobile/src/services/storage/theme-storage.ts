@@ -1,9 +1,8 @@
-import { MMKV } from "nitro-mmkv";
 import { Appearance } from "nitro-ui-renderer";
+import { storage } from "./storage";
 
 export type ThemePreference = "system" | "light" | "dark";
 
-const storage = new MMKV();
 const storageKey = "theme";
 
 export function getThemePreference(): ThemePreference {

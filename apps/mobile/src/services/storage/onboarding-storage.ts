@@ -1,6 +1,5 @@
-import { MMKV } from "nitro-mmkv";
+import { storage } from "./storage";
 
-const storage = new MMKV();
 const storageKey = "onboardingCompleted";
 
 export function isOnboardingCompleted(): boolean {
