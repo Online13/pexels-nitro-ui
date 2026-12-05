@@ -1,19 +1,26 @@
 import { TextInput, View, type TextInputRef } from "nitro-ui-renderer";
-import { useEffect, useRef } from "react";
+import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import { icons } from "../../assets/icons";
 import { radius, sizes, spacing, typography, useTheme } from "../../theme";
 import { Icon } from "../atoms/Icon";
 import { IconButton } from "../atoms/IconButton";
 
+export interface SearchFieldHandle {
+  blur: () => void;
+}
+
 interface Props {
+  ref?: Ref<SearchFieldHandle>;
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
 }
 
-export function SearchField({ value, onChangeText, placeholder = "Search photos" }: Props) {
+export function SearchField({ ref, value, onChangeText, placeholder = "Search photos" }: Props) {
   const theme = useTheme();
   const input = useRef<TextInputRef>(null);
+
+  useImperativeHandle(ref, () => ({ blur: () => void input.current?.blur() }), []);
 
   useEffect(() => {
     const field = input.current;
