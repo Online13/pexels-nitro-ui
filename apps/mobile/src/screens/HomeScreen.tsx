@@ -7,7 +7,11 @@ import { Text } from "../components/atoms/Text";
 import { MasonryGrid } from "../components/organisms/MasonryGrid";
 import { Tabs, type TabOption } from "../components/organisms/Tabs";
 import { Scaffold } from "../components/templates/Scaffold";
-import { usePhotoFeed, type FetchPhotoPage } from "../hooks/usePhotoFeed";
+import {
+  createPhotoFeedCache,
+  useCachedPhotoFeed,
+  type FetchPhotoPage,
+} from "../hooks/usePhotoFeed";
 import type { Routes } from "../Routes";
 import { photosApi } from "../services/api";
 import { spacing } from "../theme";
@@ -42,10 +46,12 @@ const fetchers: Record<Category, FetchPhotoPage> = {
   people: searchCategory("people"),
 };
 
+const categoryFeeds = createPhotoFeedCache();
+
 export function HomeScreen() {
   const navigation = useNavigation<StackNavigationProp<Routes>>();
   const [category, setCategory] = useState<Category>("curated");
-  const feed = usePhotoFeed(fetchers[category]);
+  const feed = useCachedPhotoFeed(categoryFeeds(fetchers[category]));
   const openPhoto = (photo: Photo) =>
     navigation.navigate("Detail", { id: String(photo.id) });
 
