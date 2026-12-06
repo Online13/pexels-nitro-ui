@@ -1,21 +1,30 @@
 import { Linking } from "nitro-ui-core";
-import { ScrollView, ScrollViewContent, View } from "nitro-ui-renderer";
+import { useNavigation, type StackNavigationProp } from "nitro-ui-navigation";
+import { Image, ScrollView, ScrollViewContent, View } from "nitro-ui-renderer";
 import { useState } from "react";
-import { Card } from "../components/atoms/Card";
+import appIcon from "../assets/app-icon.svg";
+import { icons } from "../assets/icons";
+import { IconButton } from "../components/atoms/IconButton";
 import { Text } from "../components/atoms/Text";
 import { Title } from "../components/atoms/Title";
 import { ChipGroup, type ChipOption } from "../components/molecules/ChipGroup";
 import { ListRow } from "../components/molecules/ListRow";
-import { AppBar, AppBarBackButton, AppBarTitle } from "../components/molecules/AppBar";
+import {
+  AppBar,
+  AppBarAction,
+  AppBarBackButton,
+  AppBarTitle,
+} from "../components/molecules/AppBar";
 import { SectionLabel } from "../components/molecules/SectionLabel";
 import { ListGroup } from "../components/organisms/ListGroup";
 import { Scaffold } from "../components/templates/Scaffold";
+import type { Routes } from "../Routes";
 import {
   getThemePreference,
   setThemePreference,
   type ThemePreference,
 } from "../services/storage/theme-storage";
-import { spacing } from "../theme";
+import { radius, sizes, spacing } from "../theme";
 
 interface LinkRow {
   title: string;
@@ -61,25 +70,25 @@ const project: readonly LinkRow[] = [
 ];
 
 export function AboutScreen() {
+  const navigation = useNavigation<StackNavigationProp<Routes>>();
+
   return (
     <Scaffold layout={{ paddingBottom: 0 }}>
       <AppBar>
         <AppBarBackButton />
         <AppBarTitle>About</AppBarTitle>
+        {__DEV__ ? (
+          <AppBarAction>
+            <IconButton icon={icons.palette} onPress={() => navigation.navigate("UI")} />
+          </AppBarAction>
+        ) : null}
       </AppBar>
       <ScrollView layout={{ flex: 1 }}>
         <ScrollViewContent
           layout={{ paddingTop: spacing.md, paddingBottom: spacing.xxl, gap: spacing.xl }}
         >
           <View layout={{ paddingHorizontal: spacing.screen, gap: spacing.xl }}>
-            <Card layout={{ gap: spacing.sm }}>
-              <Title size="medium">nitro pexel</Title>
-              <Text>
-                A test app for Nitro UI, built to see what it can do today. Browse curated photos,
-                search with filters and open any photo in full detail.
-              </Text>
-              <Text variant="caption">Version 1.0</Text>
-            </Card>
+            <AppHeader />
             <AppearanceSection />
             <LinkSection label="Credits" rows={credits} />
             <LinkSection label="Project" rows={project} />
@@ -87,6 +96,35 @@ export function AboutScreen() {
         </ScrollViewContent>
       </ScrollView>
     </Scaffold>
+  );
+}
+
+function AppHeader() {
+  return (
+    <View layout={{ alignItems: "center", gap: spacing.md }}>
+      <View
+        style={{ cornerRadius: radius.lg, cornerCurve: "continuous" }}
+        layout={{ width: sizes.appIcon, height: sizes.appIcon, overflow: "hidden" }}
+      >
+        <Image
+          image={appIcon}
+          resizeMode="cover"
+          layout={{ width: sizes.appIcon, height: sizes.appIcon }}
+        />
+      </View>
+      <View layout={{ alignItems: "center", gap: spacing.xs }}>
+        <Title size="medium" textAlign="center">
+          nitro pexel
+        </Title>
+        <Text variant="caption" textAlign="center">
+          Version 1.1.0
+        </Text>
+      </View>
+      <Text variant="secondary" textAlign="center">
+        A test app for Nitro UI, built to see what it can do today. Browse curated photos, search
+        with filters and open any photo in full detail.
+      </Text>
+    </View>
   );
 }
 

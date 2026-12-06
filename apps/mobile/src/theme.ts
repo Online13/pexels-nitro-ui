@@ -78,6 +78,7 @@ export const sizes = {
   hitTarget: 44,
   icon: 24,
   avatar: 44,
+  appIcon: 88,
   swatch: 28,
   colorDot: 14,
   pageDot: 8,
