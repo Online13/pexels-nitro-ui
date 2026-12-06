@@ -1,5 +1,5 @@
 import type { Paginated, Photo } from "@nitro-ui-pexel/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { preloadImages } from "../services/images/image-cache";
 
 export type FeedStatus = "loading" | "ready" | "loadingMore" | "error" | "loadMoreError";
@@ -22,9 +22,9 @@ interface State {
   error: string | null;
 }
 
-type Update = (update: (current: State) => State) => void;
-
-interface FeedController {
+export interface PhotoFeedStore {
+  subscribe: (listener: () => void) => () => void;
+  getSnapshot: () => State;
   start: () => void;
   stop: () => void;
   showMore: () => void;
@@ -41,32 +41,56 @@ interface Ahead {
 const initialState: State = { photos: [], hasMore: true, status: "loading", error: null };
 
 export function usePhotoFeed(fetchPage: FetchPhotoPage): PhotoFeed {
-  const [state, setState] = useState(initialState);
-  const controller = useRef<FeedController | null>(null);
+  const store = useMemo(() => createPhotoFeedStore(fetchPage), [fetchPage]);
 
   useEffect(() => {
-    const feed = createFeedController(fetchPage, setState);
-    controller.current = feed;
-    feed.start();
-    return () => feed.stop();
-  }, [fetchPage]);
+    store.start();
+    return () => store.stop();
+  }, [store]);
 
-  const showMore = useCallback(() => controller.current?.showMore(), []);
-  const retry = useCallback(() => controller.current?.retry(), []);
+  return usePhotoFeedStore(store);
+}
 
+export function createPhotoFeedCache(): (fetchPage: FetchPhotoPage) => PhotoFeedStore {
+  const stores = new Map<FetchPhotoPage, PhotoFeedStore>();
+  return (fetchPage) => {
+    let store = stores.get(fetchPage);
+    if (!store) {
+      store = createPhotoFeedStore(fetchPage);
+      stores.set(fetchPage, store);
+    }
+    return store;
+  };
+}
+
+export function useCachedPhotoFeed(store: PhotoFeedStore): PhotoFeed {
+  useEffect(() => store.start(), [store]);
+  return usePhotoFeedStore(store);
+}
+
+function usePhotoFeedStore(store: PhotoFeedStore): PhotoFeed {
+  const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
   return {
     photos: state.photos,
     status: state.status,
     error: state.error,
     hasMore: state.hasMore,
-    showMore,
-    retry,
+    showMore: store.showMore,
+    retry: store.retry,
   };
 }
 
-function createFeedController(fetchPage: FetchPhotoPage, update: Update): FeedController {
-  let active = true;
+function createPhotoFeedStore(fetchPage: FetchPhotoPage): PhotoFeedStore {
+  let state = initialState;
+  let running = false;
+  let generation = 0;
   let ahead: Ahead | null = null;
+  const listeners = new Set<() => void>();
+
+  function update(change: (current: State) => State) {
+    state = change(state);
+    for (const listener of listeners) listener();
+  }
 
   function show(result: Paginated<Photo>, first: boolean) {
     ahead = null;
@@ -83,15 +107,16 @@ function createFeedController(fetchPage: FetchPhotoPage, update: Update): FeedCo
     update((current) => ({ ...current, status: first ? "error" : "loadMoreError", error: message }));
   }
 
-  function start() {
+  function load() {
+    const run = ++generation;
     ahead = null;
     update(() => initialState);
     fetchPage(1).then(
       (result) => {
-        if (active) show(result, true);
+        if (running && run === generation) show(result, true);
       },
       (error: unknown) => {
-        if (active) fail(errorMessage(error), true);
+        if (running && run === generation) fail(errorMessage(error), true);
       },
     );
   }
@@ -101,7 +126,7 @@ function createFeedController(fetchPage: FetchPhotoPage, update: Update): FeedCo
     ahead = entry;
     fetchPage(page).then(
       (result) => {
-        if (!active || ahead !== entry) return;
+        if (!running || ahead !== entry) return;
         preloadImages(result.items.map((photo) => photo.src.medium));
         if (entry.reveal) {
           show(result, false);
@@ -110,11 +135,21 @@ function createFeedController(fetchPage: FetchPhotoPage, update: Update): FeedCo
         }
       },
       (error: unknown) => {
-        if (!active || ahead !== entry) return;
+        if (!running || ahead !== entry) return;
         entry.error = errorMessage(error);
         if (entry.reveal) fail(entry.error, false);
       },
     );
+  }
+
+  function start() {
+    if (running) return;
+    running = true;
+    load();
+  }
+
+  function stop() {
+    running = false;
   }
 
   function showMore() {
@@ -133,7 +168,7 @@ function createFeedController(fetchPage: FetchPhotoPage, update: Update): FeedCo
 
   function retry() {
     if (!ahead) {
-      start();
+      load();
       return;
     }
     if (ahead.error === null) return;
@@ -141,11 +176,14 @@ function createFeedController(fetchPage: FetchPhotoPage, update: Update): FeedCo
     update((current) => ({ ...current, status: "loadingMore", error: null }));
   }
 
-  function stop() {
-    active = false;
+  function subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
   }
 
-  return { start, stop, showMore, retry };
+  return { subscribe, getSnapshot: () => state, start, stop, showMore, retry };
 }
 
 function errorMessage(error: unknown): string {
