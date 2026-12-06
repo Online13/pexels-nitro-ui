@@ -26,7 +26,6 @@
       "version": "1.1.0",
       "dependencies": {
         "app-photoactions": "workspace:*",
-        "app-scrollobserver": "workspace:*",
         "app-statusbar": "workspace:*",
         "nitro-mmkv": "0.4.0",
         "nitro-ui-cli": "0.4.0",
@@ -47,14 +46,6 @@
       "version": "0.0.0",
       "dependencies": {
         "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
-      },
-    },
-    "apps/mobile/Modules/ScrollObserver": {
-      "name": "app-scrollobserver",
-      "version": "0.0.0",
-      "dependencies": {
-        "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
-        "nitro-ui-renderer": "0.4.0",
       },
     },
     "apps/mobile/Modules/StatusBar": {
@@ -399,8 +390,6 @@
     "ansi-styles": ["ansi-styles@6.2.3", "", {}, "sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg=="],
 
     "app-photoactions": ["app-photoactions@workspace:apps/mobile/Modules/PhotoActions"],
-
-    "app-scrollobserver": ["app-scrollobserver@workspace:apps/mobile/Modules/ScrollObserver"],
 
     "app-statusbar": ["app-statusbar@workspace:apps/mobile/Modules/StatusBar"],
 
