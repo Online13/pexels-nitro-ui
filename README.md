@@ -1,7 +1,7 @@
 # pexels-nitro-ui
 
 ![Version](https://img.shields.io/badge/version-1.0.0-black)
-[![Nitro UI](https://img.shields.io/badge/Nitro_UI-0.3.0-orange)](https://github.com/margelo/nitro-ui)
+[![Nitro UI](https://img.shields.io/badge/Nitro_UI-0.4.0-orange)](https://github.com/margelo/nitro-ui)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
 Mobile app for [Pexels](https://www.pexels.com) photos, built to explore [Nitro UI](https://github.com/margelo/nitro-ui), with a Bun monorepo, a Cloudflare Worker API proxy, and shared TypeScript types.
