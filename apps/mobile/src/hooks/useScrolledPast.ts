@@ -1,24 +1,17 @@
-import { ScrollObserver } from "app-scrollobserver";
-import type { ViewRef } from "nitro-ui-renderer";
-import { useEffect, useState, type RefObject } from "react";
+import type { ScrollEvent } from "nitro-ui-renderer";
+import { useCallback, useEffect, useState } from "react";
 
-export function useScrolledPast(
-  container: RefObject<ViewRef | null>,
-  threshold: number,
-  enabled: boolean,
-): boolean {
+export function useScrolledPast(threshold: number, enabled: boolean) {
   const [scrolledPast, setScrolledPast] = useState(false);
 
-  useEffect(() => {
-    const view = container.current;
-    if (!enabled || !view) return;
-    const observer = new ScrollObserver();
-    observer.observe(view, threshold, setScrolledPast);
-    return () => {
-      observer.stop();
-      setScrolledPast(false);
-    };
-  }, [container, threshold, enabled]);
+  const onScroll = useCallback(
+    (event: ScrollEvent) => setScrolledPast(event.contentOffset.y > threshold),
+    [threshold],
+  );
 
-  return scrolledPast;
+  useEffect(() => {
+    if (!enabled) setScrolledPast(false);
+  }, [enabled]);
+
+  return [enabled && scrolledPast, onScroll] as const;
 }

@@ -1,6 +1,6 @@
 import type { Orientation, Photo, PhotoColor } from "@nitro-ui-pexel/shared";
 import { useNavigation, type StackNavigationProp } from "nitro-ui-navigation";
-import { View, type ViewRef } from "nitro-ui-renderer";
+import { View, type ScrollEvent } from "nitro-ui-renderer";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChipGroup } from "../components/molecules/ChipGroup";
 import { SearchField, type SearchFieldHandle } from "../components/molecules/SearchField";
@@ -28,8 +28,7 @@ export function SearchScreen() {
   const [color, setColor] = useState<PhotoColor | null>(null);
   const debouncedQuery = useDebouncedValue(query.trim(), searchDelay);
   const field = useRef<SearchFieldHandle>(null);
-  const results = useRef<ViewRef>(null);
-  const resultsScrolled = useScrolledPast(results, keyboardDismissOffset, debouncedQuery !== "");
+  const [resultsScrolled, onResultsScroll] = useScrolledPast(keyboardDismissOffset, debouncedQuery !== "");
 
   const dismissKeyboard = useCallback(() => field.current?.blur(), []);
 
@@ -74,13 +73,14 @@ export function SearchScreen() {
         </View>
         <SwatchRow swatches={colorSwatches} value={color} onChange={changeColor} />
       </View>
-      <View ref={results} layout={{ flex: 1 }}>
+      <View layout={{ flex: 1 }}>
         {debouncedQuery ? (
           <SearchResults
             query={debouncedQuery}
             orientation={orientation === "all" ? undefined : orientation}
             color={color ?? undefined}
             onPressPhoto={openPhoto}
+            onScroll={onResultsScroll}
           />
         ) : (
           <StateView state="empty" message="Search millions of free photos from Pexels." />
@@ -95,9 +95,10 @@ interface SearchResultsProps {
   orientation?: Orientation;
   color?: PhotoColor;
   onPressPhoto: (photo: Photo) => void;
+  onScroll: (event: ScrollEvent) => void;
 }
 
-function SearchResults({ query, orientation, color, onPressPhoto }: SearchResultsProps) {
+function SearchResults({ query, orientation, color, onPressPhoto, onScroll }: SearchResultsProps) {
   const fetchPage = useCallback(
     (page: number) => photosApi.searchPhotos({ query, orientation, color, page, perPage }),
     [query, orientation, color],
@@ -108,6 +109,7 @@ function SearchResults({ query, orientation, color, onPressPhoto }: SearchResult
     <MasonryGrid
       feed={feed}
       onPressPhoto={onPressPhoto}
+      onScroll={onScroll}
       emptyMessage={`No photos found for "${query}".`}
     />
   );

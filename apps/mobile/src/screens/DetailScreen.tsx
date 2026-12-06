@@ -1,8 +1,8 @@
 import type { Photo } from "@nitro-ui-pexel/shared";
 import { ShareSheet } from "app-photoactions";
 import { useNavigation, useRoute, type StackNavigationProp } from "nitro-ui-navigation";
-import { useSafeAreaInsets, View, type ViewRef } from "nitro-ui-renderer";
-import { useCallback, useMemo, useRef } from "react";
+import { useSafeAreaInsets, View } from "nitro-ui-renderer";
+import { useCallback, useMemo } from "react";
 import { icons } from "../assets/icons";
 import { IconButton } from "../components/atoms/IconButton";
 import { PhotoDetailsSkeleton } from "../components/molecules/PhotoDetailsSkeleton";
@@ -28,7 +28,6 @@ export function DetailScreen() {
   const width = useRootWidth();
   const { top } = useSafeAreaInsets();
   const theme = useTheme();
-  const content = useRef<ViewRef>(null);
   const { photo, status, error, retry } = usePhoto(photoId);
   const { status: downloadStatus, error: downloadError, download } = usePhotoDownload();
 
@@ -63,14 +62,14 @@ export function DetailScreen() {
   );
 
   const photoHeight = photo ? (width * photo.height) / photo.width : 0;
-  const scrolledPastPhoto = useScrolledPast(content, photoHeight - top, header !== null);
+  const [scrolledPastPhoto, onScroll] = useScrolledPast(photoHeight - top, header !== null);
   const statusBarStyle =
     photo && !scrolledPastPhoto ? (isLightColor(photo.avgColor) ? "dark" : "light") : undefined;
 
   return (
     <Scaffold layout={{ paddingTop: 0, paddingBottom: 0 }}>
       <StatusBar style={statusBarStyle} />
-      <View ref={content} layout={{ flex: 1 }}>
+      <View layout={{ flex: 1 }}>
         {status === "loading" ? <PhotoDetailsSkeleton width={width} /> : null}
         {status === "error" ? (
           <StateView state="error" message={error ?? "Something went wrong."} onRetry={retry} />
@@ -80,6 +79,7 @@ export function DetailScreen() {
             feed={feed}
             onPressPhoto={openPhoto}
             header={header}
+            onScroll={onScroll}
             emptyMessage="No similar photos found."
           />
         ) : null}

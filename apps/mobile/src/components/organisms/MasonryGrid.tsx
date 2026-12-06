@@ -5,6 +5,7 @@ import {
   View,
   type ListItem,
   type ListRenderers,
+  type ScrollEvent,
 } from "nitro-ui-renderer";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { FeedStatus, PhotoFeed } from "../../hooks/usePhotoFeed";
@@ -61,6 +62,7 @@ interface Props {
   onPressPhoto: (photo: Photo) => void;
   emptyMessage?: string;
   header?: ReactNode;
+  onScroll?: (event: ScrollEvent) => void;
 }
 
 export function MasonryGrid({
@@ -68,6 +70,7 @@ export function MasonryGrid({
   onPressPhoto,
   emptyMessage = "No photos found.",
   header,
+  onScroll,
 }: Props) {
   const width = useRootWidth();
   const columnWidth = (width - spacing.screen * 2 - gap) / 2;
@@ -171,7 +174,12 @@ export function MasonryGrid({
 
   if (hasHeader) {
     return (
-      <List dataSource={dataSource} renderers={renderers} showsVerticalScrollIndicator={false} />
+      <List
+        dataSource={dataSource}
+        renderers={renderers}
+        showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+      />
     );
   }
 
@@ -194,7 +202,12 @@ export function MasonryGrid({
   }
 
   return (
-    <List dataSource={dataSource} renderers={renderers} showsVerticalScrollIndicator={false} />
+    <List
+        dataSource={dataSource}
+        renderers={renderers}
+        showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+      />
   );
 }
 
