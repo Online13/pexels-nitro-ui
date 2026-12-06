@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import type { TypographyVariant } from "../../theme";
 import { BaseText } from "../core/BaseText";
+import type { DistributiveOmit } from "../../utils/types";
 
 export type TextVariant = "body" | "strong" | "secondary" | "caption";
 
@@ -13,9 +14,9 @@ const textTokens = {
 
 const mutedVariants: ReadonlySet<TextVariant> = new Set(["secondary", "caption"]);
 
-interface Props extends Omit<ComponentProps<typeof BaseText>, "token"> {
+type Props = DistributiveOmit<ComponentProps<typeof BaseText>, "token"> & {
   variant?: TextVariant;
-}
+};
 
 export function Text({ variant = "body", color, ...props }: Props) {
   return (
