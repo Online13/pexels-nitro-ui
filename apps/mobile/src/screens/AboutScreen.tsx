@@ -1,4 +1,4 @@
-import { Linking } from "nitro-ui-core";
+import { Linking } from "nitro-links";
 import { useNavigation, type StackNavigationProp } from "nitro-ui-navigation";
 import { Image, ScrollView, ScrollViewContent, View } from "nitro-ui-renderer";
 import { useState } from "react";

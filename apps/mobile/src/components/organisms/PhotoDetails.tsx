@@ -1,5 +1,5 @@
 import type { Photo } from "@nitro-ui-pexel/shared";
-import { Linking } from "nitro-ui-core";
+import { Linking } from "nitro-links";
 import { View } from "nitro-ui-renderer";
 import { icons } from "../../assets/icons";
 import type { DownloadStatus } from "../../hooks/usePhotoDownload";

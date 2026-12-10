@@ -1,4 +1,4 @@
-import { Linking } from "nitro-ui-core";
+import { Linking } from "nitro-links";
 import { Pressable } from "../core/Pressable";
 import { Text, type TextVariant } from "./Text";
 
