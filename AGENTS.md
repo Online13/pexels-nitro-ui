@@ -10,7 +10,7 @@ Bun workspaces (`apps/*`, `packages/*`, `apps/mobile/Modules/*`).
 | Path | Role | Stack |
 |------|------|-------|
 | `apps/api` | Pexels proxy API | Cloudflare Worker (wrangler), vitest. Key: `PEXELS_API_KEY` in `.dev.vars` |
-| `apps/mobile` | Mobile app | Nitro UI 0.3.0, React 19, `nitro-ui-navigation` |
+| `apps/mobile` | Mobile app | Nitro UI 0.5.0, React 19, `nitro-ui-navigation` |
 | `packages/shared` | Types and contracts shared by api and mobile (`@nitro-ui-pexel/shared`) | TypeScript only, no runtime deps |
 
 Each app has its own `AGENTS.md` with stack-specific rules. Read it before working in that app.
