@@ -117,7 +117,7 @@ function AppHeader() {
           nitro pexel
         </Title>
         <Text variant="caption" textAlign="center">
-          Version 1.2.0
+          Version 1.3.0
         </Text>
       </View>
       <Text variant="secondary" textAlign="center">
