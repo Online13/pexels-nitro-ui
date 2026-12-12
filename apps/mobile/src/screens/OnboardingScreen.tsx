@@ -1,4 +1,3 @@
-import { useNavigation, type StackNavigationProp } from "nitro-ui-navigation";
 import { View } from "nitro-ui-renderer";
 import { useState } from "react";
 import { icons } from "../assets/icons";
@@ -14,7 +13,6 @@ import { PhotoMosaic } from "../components/organisms/PhotoMosaic";
 import { Scaffold } from "../components/templates/Scaffold";
 import { fanPhotos, mosaicPhotos } from "../constants/sample-photos";
 import { useRootWidth } from "../hooks/useRootWidth";
-import type { Routes } from "../Routes";
 import { completeOnboarding } from "../services/storage/onboarding-storage";
 import { motion, spacing, typography } from "../theme";
 
@@ -49,8 +47,11 @@ const steps: readonly Step[] = [
 const lastStep = steps.length - 1;
 const titleLineHeight = typography.largeTitle.lineHeight;
 
-export function OnboardingScreen() {
-  const navigation = useNavigation<StackNavigationProp<Routes>>();
+interface Props {
+  onDone: () => void;
+}
+
+export function OnboardingScreen({ onDone }: Props) {
   const width = useRootWidth();
   const [index, setIndex] = useState(0);
   const step = steps[index];
@@ -105,7 +106,7 @@ export function OnboardingScreen() {
         ) : null}
         <Button
           title={isLast ? "Get started" : "Next"}
-          onPress={isLast ? () => navigation.replace("Home") : next}
+          onPress={isLast ? onDone : next}
           layout={{ flex: 1 }}
         />
       </View>
