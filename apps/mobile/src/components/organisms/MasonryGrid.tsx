@@ -1,7 +1,7 @@
 import type { Photo } from "@nitro-ui-pexel/shared";
 import {
-  createListDataSource,
   List,
+  ListDataSource,
   View,
   type ListItem,
   type ListRenderers,
@@ -78,7 +78,7 @@ export function MasonryGrid({
   handlers.current = { feed, onPressPhoto };
 
   const [dataSource] = useState(() =>
-    createListDataSource<Rows>({
+    new ListDataSource<Rows>({
       isContentEqualByType: {
         header: (previous, next) => previous.data === next.data,
         status: (previous, next) =>
