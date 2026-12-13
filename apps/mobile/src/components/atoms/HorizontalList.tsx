@@ -1,4 +1,4 @@
-import { createListDataSource, List, View, type EdgeInsets } from "nitro-ui-renderer";
+import { List, ListDataSource, View, type EdgeInsets } from "nitro-ui-renderer";
 import { useEffect, useState, type ReactNode } from "react";
 
 type Row<T> = { value: T; last: boolean };
@@ -20,7 +20,7 @@ export function HorizontalList<T>({
   gap = 0,
   contentPadding,
 }: Props<T>) {
-  const [dataSource] = useState(() => createListDataSource<{ item: Row<T> }>());
+  const [dataSource] = useState(() => new ListDataSource<{ item: Row<T> }>());
 
   useEffect(() => {
     dataSource.replaceData(
