@@ -1,6 +1,6 @@
 # pexels-nitro-ui
 
-![Version](https://img.shields.io/badge/version-1.0.0-black)
+![Version](https://img.shields.io/badge/version-1.4.0-black)
 [![Nitro UI](https://img.shields.io/badge/Nitro_UI-0.6.1-orange)](https://github.com/margelo/nitro-ui)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
@@ -13,7 +13,7 @@ Mobile app for [Pexels](https://www.pexels.com) photos, built to explore [Nitro 
 | Platform | Status |
 |----------|--------|
 | Android | Tested on a Pixel 2 XL (Android 11), release build |
-| iOS | Not tested |
+| iOS | Tested on an iPhone simulator (Limrun), release build |
 
 ## Credits
 
