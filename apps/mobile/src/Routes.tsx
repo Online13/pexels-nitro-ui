@@ -1,4 +1,5 @@
 import { createStackNavigator, NavigationContainer } from "nitro-ui-navigation";
+import { useState } from "react";
 import { HomeScreen } from "./screens/HomeScreen";
 import { SearchScreen } from "./screens/SearchScreen";
 import { AboutScreen } from "./screens/AboutScreen";
@@ -8,7 +9,6 @@ import { OnboardingScreen } from "./screens/OnboardingScreen";
 import { isOnboardingCompleted } from "./services/storage/onboarding-storage";
 
 export type Routes = {
-  Onboarding: undefined;
   Home: undefined;
   Search: undefined;
   About: undefined;
@@ -19,13 +19,15 @@ export type Routes = {
 const Stack = createStackNavigator<Routes>();
 
 export function Root() {
+  const [onboarding, setOnboarding] = useState(() => __DEV__ || !isOnboardingCompleted());
+
+  if (onboarding) {
+    return <OnboardingScreen onDone={() => setOnboarding(false)} />;
+  }
+
   return (
     <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName={__DEV__ || !isOnboardingCompleted() ? "Onboarding" : "Home"}
-        screenOptions={{ headerShown: false }}
-      >
-        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+      <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="Detail" component={DetailScreen} />
         <Stack.Screen name="Search" component={SearchScreen} />
